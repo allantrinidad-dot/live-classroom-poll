@@ -1,6 +1,6 @@
 # Live Classroom Poll and Quiz
 
-A separate classroom polling app built with React, Vite, and Supabase. The Step 1 local preview includes a responsive landing page, an illustrative results chart, saved light and dark themes, and a Supabase session foundation.
+A separate classroom polling app built with React, Vite, and Supabase. The local preview includes a responsive landing page, an illustrative results chart, saved light and dark themes, and host authentication.
 
 ## Run locally
 
@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open the URL Vite prints. The page runs without any environment file and displays its setup status.
+Open the URL Vite prints. The landing page runs without an environment file. Host authentication needs the Classroom Poll Supabase configuration.
 
 ```sh
 npm run lint
@@ -36,7 +36,28 @@ Dependency installation, lint, and production build passed. Local development an
 
 Vite includes all `VITE_` variables in browser code. Enter only the Project 2 URL and publishable key. Keep secret keys, service-role keys, and database credentials outside frontend configuration. Git ignores `.env.local`.
 
-The Supabase PKCE client, session subscription pattern, theme, and loading skeleton are adapted from Project 1. The landing page still uses sample results. Host sign-in forms, quiz and voting screens, Realtime subscribers, and public deployment are later milestones.
+## Host authentication
+
+The host routes are `/host/sign-up`, `/host/sign-in`, `/host/forgot-password`, `/host/dashboard`, and `/host/sign-out`. The first verified visit to the dashboard saves the host profile through the owner-checked database function. The app checks the Supabase user before rendering the dashboard. Anonymous identities cannot use host routes or write host profiles.
+
+For the local account email test, run Vite with the same origin used by the Supabase redirect allowlist.
+
+```sh
+npm run dev -- --host localhost --port 5191 --strictPort
+```
+
+In the Classroom Poll project's **Authentication → URL Configuration**, add these exact **Redirect URLs** and keep email confirmation enabled.
+
+- `http://localhost:5191/auth/confirm`
+- `http://localhost:5191/auth/recover`
+
+Open [host sign-up](http://localhost:5191/host/sign-up) with a new address that belongs to the Supabase project team. Open the confirmation link in the same browser and visit the host dashboard. To test recovery, sign out, request a reset link from host sign-in, and use the same browser to set a new password. Sign in with the new password. Supabase’s built-in sender only delivers to eligible team addresses and allows two emails per hour for the project. [Supabase email testing](https://supabase.com/docs/guides/auth/testing-auth-flows)
+
+The Supabase PKCE client, auth forms, session handling, theme, and loading skeleton are adapted from Project 1. Host sessions have their own storage key. Future student sign-in uses separate storage. Recovery exchanges clear callback codes from the address bar and keep the dashboard locked until recovery ends. The landing chart uses sample results. Quiz and voting screens, Realtime subscribers, and public deployment are later milestones.
+
+### Step 3 verification
+
+The project owner confirmed receipt of the real confirmation and recovery emails and completed both links in the local app. Browser regressions used simulated host Auth responses to verify password validation, sign-in, session refresh, logout, callback errors, and recovery across tabs. A real anonymous identity was denied protected host routes and host profile creation. Hosted checks confirmed that anonymous sign-in and email confirmation are enabled and public Realtime channels are disabled. Chrome layouts passed at 1440, 768, and 375 pixels. Axe found zero violations across nine sampled views.
 
 ## Database verification
 

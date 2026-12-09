@@ -104,10 +104,8 @@ button { font: inherit; cursor: pointer; }
 .role-icon { display: grid; place-items: center; flex: 0 0 2.55rem; height: 2.55rem; border-radius: .7rem; }
 .role-icon.host { background: var(--accent-soft); color: var(--link); }
 .role-icon.student { background: var(--success-surface); color: var(--success-ink); }
-.roles h2, .setup-status h2 { margin: 0; font-size: 1rem; }
-.roles p, .setup-status p { margin: .25rem 0 0; color: var(--muted); line-height: 1.55; font-size: .9rem; }
-.setup-status { padding: .75rem .25rem 0; overflow-wrap: anywhere; }
-.setup-status .skeleton-group { max-width: 20rem; margin-top: .5rem; }
+.roles h2 { margin: 0; font-size: 1rem; }
+.roles p { margin: .25rem 0 0; color: var(--muted); line-height: 1.55; font-size: .9rem; }
 
 @media (max-width: 760px) {
   .hero { grid-template-columns: 1fr; }
@@ -118,4 +116,42 @@ button { font: inherit; cursor: pointer; }
   .topbar { min-height: 4.5rem; }
   .hero { padding: 1rem; border-radius: 1.15rem; }
   .roles { grid-template-columns: 1fr; gap: .65rem; }
+}
+
+.host-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  min-height: 2.75rem;
+  padding: .65rem .95rem;
+  border: 1px solid transparent;
+  border-radius: .68rem;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: .9rem;
+  font-weight: 760;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.host-action:hover { background: var(--accent-hover); }
+.hero-copy .host-action { margin-top: 1.35rem; }
+.host-action.secondary { border-color: var(--border); background: var(--surface); color: var(--ink); }
+.host-action.secondary:hover { border-color: var(--accent-line); background: var(--accent-soft); }
+.host-brand { color: var(--ink); text-decoration: none; }
+.host-actions { display: flex; align-items: center; gap: .65rem; }
+.host-hero {
+  padding: clamp(1.2rem, 4vw, 3rem);
+  border: 1px solid var(--line);
+  border-radius: 1.15rem;
+  background: radial-gradient(ellipse at 0 0, var(--accent-soft), transparent 75%), var(--surface);
+}
+.host-hero h1 { margin: 0 0 .65rem; font-size: clamp(1.85rem, 4vw, 3rem); letter-spacing: -.045em; }
+.host-hero p { overflow-wrap: anywhere; }
+.host-hero p:not(.notice) { margin: .45rem 0 0; color: var(--muted); }
+.host-hero .notice { margin-block: .9rem 0; width: fit-content; }
+.host-hero .skeleton-group { max-width: 22rem; }
+@media (max-width: 370px) {
+  .topbar { flex-wrap: wrap; padding-block: .6rem; gap: .5rem; }
+  .host-actions { gap: .4rem; }
 }

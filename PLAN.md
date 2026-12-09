@@ -10,7 +10,7 @@ Apply the [database schema](AGENTS.md#database-schema) in a separate Supabase pr
 
 ## Step 3 · Host authentication
 
-Use Supabase Auth with PKCE and configured confirmation and password recovery redirects. Verify the session server-side before rendering host routes, and enforce permanent, verified identity and ownership in database policies and functions. Scope login persistence to the Project 2 app. Add loading, error, and sign-out states. Verify account setup, session restoration, callbacks, and denied access. Anonymous student identities gain no host access.
+Use Supabase Auth with PKCE for host sign-up, sign-in, email confirmation, recovery, and sign-out. Verify the Supabase user and email confirmation before rendering the dashboard, then create the host profile through the existing RPC if needed. Keep host storage separate from future student sign-in. Recovery sessions open the reset screen and remain excluded from the dashboard after refresh. Verify hosted email delivery with an eligible team mailbox and recheck anonymous access, email confirmation, and private Realtime settings.
 
 ## Step 4 · Quiz creation
 

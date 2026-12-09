@@ -1,0 +1,103 @@
+import { useEffect, useRef, useState } from 'react'
+import { GraduationCap, LogOut } from 'lucide-react'
+import { supabase } from '../lib/supabase.js'
+import Skeleton from '../ui/Skeleton.jsx'
+import ThemeToggle from '../ui/ThemeToggle.jsx'
+import { dashboardPath, logoutPath, signOut } from './auth.js'
+
+export function HostDashboard({ user }) {
+  const [profile, setProfile] = useState({ status: 'loading' })
+  const [attempt, setAttempt] = useState(0)
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    async function loadProfile() {
+      try {
+        let { data, error } = await supabase.from('host_profiles').select('display_name')
+          .eq('id', user.id).abortSignal(controller.signal).maybeSingle()
+        if (error) throw error
+        if (controller.signal.aborted) return
+
+        if (!data) {
+          const name = user.user_metadata?.display_name
+          const displayName = typeof name === 'string' ? Array.from(name.trim()).slice(0, 80).join('') : ''
+          const saved = await supabase.rpc('save_host_profile', { host_name: displayName || 'Host' })
+            .abortSignal(controller.signal)
+          if (saved.error) throw saved.error
+          const profileResult = await supabase.from('host_profiles').select('display_name')
+            .eq('id', user.id).abortSignal(controller.signal).single()
+          data = profileResult.data
+          error = profileResult.error
+          if (error) throw error
+        }
+        if (!controller.signal.aborted) setProfile({ status: 'ready', name: data.display_name })
+      } catch {
+        if (!controller.signal.aborted) setProfile({ status: 'unavailable' })
+      }
+    }
+
+    void loadProfile()
+    return () => controller.abort()
+  }, [user, attempt])
+
+  return (
+    <>
+      <a className="skip-link" href="#main">Skip to content</a>
+      <header className="topbar">
+        <a className="brand host-brand" href="/">
+          <span className="product-mark"><GraduationCap size={23} aria-hidden="true" /></span>
+          Classroom Poll
+        </a>
+        <div className="host-actions">
+          <ThemeToggle />
+          <a className="host-action secondary" href={logoutPath}><LogOut size={17} aria-hidden="true" /> Sign out</a>
+        </div>
+      </header>
+      <main id="main" className="page" tabIndex={-1}>
+        <section className="host-hero" aria-labelledby="dashboard-title">
+          <h1 id="dashboard-title">Host dashboard</h1>
+          {profile.status === 'loading' && <Skeleton compact label="Loading host profile…" />}
+          {profile.status === 'ready' && <p>Welcome, {profile.name}.</p>}
+          {profile.status === 'ready' && new URLSearchParams(window.location.search).get('email') === 'confirmed' &&
+            <p className="notice" role="status">Your email is confirmed.</p>}
+          {profile.status === 'unavailable' && <>
+            <p className="notice notice-error" role="alert">We couldn’t load your host profile.</p>
+            <button className="text-button" type="button" onClick={() => {
+              setProfile({ status: 'loading' })
+              setAttempt(value => value + 1)
+            }}>Try again</button>
+          </>}
+        </section>
+      </main>
+    </>
+  )
+}
+
+export function HostSignOut() {
+  const pending = useRef(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  async function submit() {
+    if (pending.current) return
+    pending.current = true
+    setBusy(true)
+    setError('')
+    try {
+      await signOut()
+    } catch {
+      setError('We couldn’t sign you out. Try again.')
+      pending.current = false
+      setBusy(false)
+    }
+  }
+
+  return <div className="auth-card">
+    <h1>Sign out</h1>
+    <p className="intro">End your host session in this browser.</p>
+    {error && <p className="notice notice-error" role="alert">{error}</p>}
+    <button className="primary-button" type="button" onClick={submit} disabled={busy}>{busy ? 'Signing out…' : 'Sign out'}</button>
+    <div className="auth-footer"><a href={dashboardPath}>Back to dashboard</a></div>
+  </div>
+}
