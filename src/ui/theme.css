@@ -1,0 +1,154 @@
+@font-face {
+  font-family: Manrope;
+  src: url('@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  font-family: Manrope, system-ui, sans-serif;
+  font-synthesis: none;
+  --ink: #17233c;
+  --muted: #4e5e77;
+  --quiet: var(--muted);
+  --paper: #f4f6fb;
+  --surface: #fff;
+  --surface-muted: #eef2f8;
+  --border: #c7d1e2;
+  --line: #dce3ef;
+  --accent: #3450cf;
+  --accent-hover: #263db0;
+  --accent-ink: #fff;
+  --link: #3049bc;
+  --accent-soft: #e9eeff;
+  --accent-line: #b3c1f7;
+  --focus: #526de8;
+  --sidebar: #17223a;
+  --sidebar-ink: #f4f7ff;
+  --sidebar-quiet: #b8c8e2;
+  --sidebar-hover: #2b3c60;
+  --sidebar-line: #3a4967;
+  --success-surface: #e3f5ed;
+  --success-ink: #1f6049;
+  --danger-surface: #ffeaf0;
+  --danger-ink: #982f50;
+  --danger-line: #e8b6c5;
+  --danger-button: #aa2d52;
+  --danger-button-hover: #862240;
+  --dialog-backdrop: #12203b86;
+  --shadow-small: 0 2px 6px #142f5412;
+  --shadow-card: 0 9px 24px #1d346313;
+  --shadow-dialog: 0 26px 85px #10182e42;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --ink: #edf2ff;
+  --muted: #aebbd3;
+  --paper: #101729;
+  --surface: #192337;
+  --surface-muted: #202d45;
+  --border: #536482;
+  --line: #35445f;
+  --accent: #9cabff;
+  --accent-hover: #bac6ff;
+  --accent-ink: #111a3a;
+  --link: #b0bdff;
+  --accent-soft: #27375f;
+  --accent-line: #677dbf;
+  --focus: #b1c0ff;
+  --sidebar: #10182b;
+  --sidebar-hover: #273858;
+  --success-surface: #173e36;
+  --success-ink: #a0e7cb;
+  --danger-surface: #42263b;
+  --danger-ink: #ffb6ce;
+  --danger-line: #97566d;
+  --danger-button: #b13a60;
+  --danger-button-hover: #92304f;
+  --dialog-backdrop: #070d1ac4;
+  --shadow-small: 0 3px 9px #070e2050;
+  --shadow-card: 0 12px 28px #070e2070;
+  --shadow-dialog: 0 24px 85px #040914a0;
+}
+
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: 0 0 2.75rem;
+  border: 1px solid var(--border);
+  border-radius: .72rem;
+  background: var(--surface);
+  color: var(--ink);
+}
+.theme-toggle:hover { border-color: var(--accent-line); background: var(--accent-soft); }
+
+@media (prefers-reduced-motion: no-preference) {
+  button, a { transition: background-color .16s ease, color .16s ease, border-color .16s ease, box-shadow .16s ease; }
+  dialog[open] { animation: dialog-enter .16s ease-out both; }
+}
+
+@keyframes dialog-enter {
+  from { opacity: 0; transform: translateY(.3rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.product-mark {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 2.45rem;
+  width: 2.45rem;
+  height: 2.45rem;
+  border-radius: .75rem;
+  background: #4b69e4;
+  color: #fff;
+}
+.visually-hidden, .skip-link:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip-link:focus {
+  position: fixed;
+  z-index: 25;
+  inset: .5rem auto auto .5rem;
+  padding: .75rem 1rem;
+  border-radius: .55rem;
+  background: var(--surface);
+  color: var(--link);
+  font-weight: 750;
+}
+
+.skeleton-group { display: grid; gap: .8rem; width: 100%; }
+.auth-content .skeleton-group { max-width: 26rem; }
+.skeleton-card {
+  display: grid;
+  gap: .72rem;
+  padding: 1rem;
+  min-height: 7rem;
+  border: 1px solid var(--line);
+  border-radius: .85rem;
+  background: var(--surface);
+}
+.skeleton-card span { min-height: .8rem; border-radius: .4rem; background: var(--surface-muted); }
+.skeleton-card span:first-child { width: 38%; background: var(--accent-soft); }
+.skeleton-card span:last-child { width: 68%; }
+.skeleton-group.compact .skeleton-card { min-height: 4.5rem; gap: .42rem; padding: .72rem; }
+.skeleton-group.compact .skeleton-card span:last-child { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton-card span { animation: skeleton-pulse 1.7s ease-in-out infinite alternate; }
+}
+@keyframes skeleton-pulse {
+  from { opacity: .55; }
+  to { opacity: 1; }
+}
