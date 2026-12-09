@@ -6,7 +6,7 @@ Create the independent Git repository, install the React and Vite stack, adapt t
 
 ## Step 2 · Database and security
 
-Create the [proposed schema](AGENTS.md#proposed-database-schema) in a separate Supabase project with repeatable migrations. Default to denied access. Host policies check verified permanent identity and ownership through the quiz. Student policies allow only the student’s own participant details and their permitted session view. Keep codes, future questions, answers, raw votes, and result history outside unrestricted reads. Expose narrow database functions for joining, loading the public question view, and voting. Test host isolation, student scope, cross-session references, and unauthorized calls.
+Apply the [database schema](AGENTS.md#database-schema) in a separate Supabase project. Host policies check verified permanent identity and ownership through the quiz. Student RPCs bind the caller’s anonymous Auth identity to a participant, expose only the open question and choice labels, and reject ineligible votes. Codes, future questions, answer keys, raw votes, and result history are private. Local regressions cover authorization and competing transactions. Hosted setup and Realtime transport require the separate Supabase project.
 
 ## Step 3 · Host authentication
 
@@ -22,7 +22,7 @@ Generate six-character codes server-side with collision retries against an activ
 
 ## Step 6 · Student voting
 
-Validate the identity, membership, active question, and matching option in a database transaction. Enforce the session, participant, and question uniqueness constraint and use a session row lock to serialize votes with question changes. Return confirmation for an accepted vote and a clear response to a duplicate or closed question. Preserve votes as source data for results. The guarantee is one vote per participant identity. A fresh browser identity cannot be reliably tied to the same person without registration.
+Validate the identity, membership, active question, and matching option in a database transaction. Enforce the session, participant, and question uniqueness constraint and use a shared session row lock so votes can proceed together while question transitions and closure wait. Return confirmation for an accepted vote and a clear response to a duplicate or closed question. Preserve votes as source data for results. The guarantee is one vote per participant identity. A fresh browser identity cannot be reliably tied to the same person without registration.
 
 ## Step 7 · Live question updates
 
