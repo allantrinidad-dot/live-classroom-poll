@@ -135,7 +135,7 @@
 .host-current-question { margin-top: .9rem; }
 .host-current-question h2 { margin: 0 0 .65rem; font-size: 1.15rem; overflow-wrap: anywhere; }
 .live-connection { margin: 0 0 1rem; }
-.student-lobby h1:focus { outline: none; }
+.student-lobby h1:focus, .student-end h1:focus { outline: none; }
 
 .lobby-panel { border-radius: 1.25rem; }
 .lobby-panel:has(.session-code) {

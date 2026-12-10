@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Check, CircleHelp, Clock3, DoorOpen, Flag, KeyRound } from 'lucide-react'
 import AuthLayout from '../auth/AuthLayout.jsx'
 import { getStudentClient } from '../lib/supabase.js'
@@ -79,6 +79,18 @@ export function StudentJoin() {
   </div></AuthLayout>
 }
 
+function StudentEnd({ lobby }) {
+  const heading = useRef(null)
+  useEffect(() => heading.current?.focus(), [])
+  return <div className="auth-card student-end">
+    <span className="student-status-icon">{lobby ? <Flag size={25} aria-hidden="true" /> : <CircleHelp size={25} aria-hidden="true" />}</span>
+    <h1 ref={heading} tabIndex={-1}>{lobby?.status === 'closed' && lobby.version > 1 ? 'Quiz complete'
+      : lobby ? 'Session closed' : 'Session unavailable'}</h1>
+    <p className="intro">{lobby ? 'This classroom session has ended.' : 'Use the code from your host to join from this browser.'}</p>
+    <a href={sitePath(joinPath)} className="primary-button">Join another session</a>
+  </div>
+}
+
 function StudentLobbyContent({ client, sessionId }) {
   const view = useLobby(client, 'student', sessionId)
   if (view.status === 'loading') return <Skeleton label="Restoring your session…" />
@@ -86,20 +98,17 @@ function StudentLobbyContent({ client, sessionId }) {
     <h1>Couldn’t load the session</h1><p className="intro" role="alert">Check your connection and try again.</p>
     <button type="button" className="primary-button" onClick={view.reload}>Try again</button>
   </div>
-  if (!view.lobby || finished(view.lobby)) return <div className="auth-card student-end">
-    <span className="student-status-icon">{view.lobby ? <Flag size={25} aria-hidden="true" /> : <CircleHelp size={25} aria-hidden="true" />}</span>
-    <h1>{view.lobby?.status === 'closed' && view.lobby.version > 1 ? 'Quiz complete'
-      : view.lobby ? 'Session closed' : 'Session unavailable'}</h1>
-    <p className="intro" role="status">{view.lobby ? 'This classroom session has ended.' : 'Use the code from your host to join from this browser.'}</p>
-    <a href={sitePath(joinPath)} className="primary-button">Join another session</a>
-  </div>
+  if (!view.lobby || finished(view.lobby)) return <StudentEnd lobby={view.lobby} />
 
   const started = Boolean(view.lobby.opened_at)
   const poll = view.lobby.poll
   const paused = view.error || view.liveError
   return <div className="auth-card student-lobby">
     <QuestionProgress progress={poll?.progress} />
-    {paused && <p className="notice lobby-notice live-connection" role="status">Reconnecting to live updates…</p>}
+    {paused && <div className={'notice lobby-notice live-connection' + (view.error ? ' notice-error' : '')} role="status">
+      <span>{view.liveError ? 'Reconnecting to live updates…' : 'Couldn’t check the latest question.'}</span>
+      {view.error && <> <button type="button" className="text-button" onClick={view.reload}>Try again</button></>}
+    </div>}
     {poll?.question ? (
       <StudentBallot key={poll.question.id} client={client} sessionId={sessionId} poll={poll}
         reload={view.reload} paused={paused} />

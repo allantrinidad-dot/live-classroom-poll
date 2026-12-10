@@ -81,9 +81,8 @@ button { font: inherit; cursor: pointer; }
   color: var(--link);
 }
 @media (max-width: 38rem) {
-  .host-topbar { position: relative; align-items: start; padding-block: .65rem 3.75rem; }
-  .workspace-nav { position: absolute; inset: auto 0 .55rem; }
-  .host-actions { gap: .42rem; }
+  .host-topbar { display: grid; gap: .55rem; padding-block: .65rem; }
+  .host-actions { flex-wrap: wrap; gap: .42rem; }
   .host-logout { width: 2.75rem; padding-inline: .4rem; }
   .host-logout span { display: none; }
 }

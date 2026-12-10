@@ -16,7 +16,8 @@ export default function useLobby(client, audience, id) {
 
   useEffect(() => {
     const controller = new AbortController()
-    let revision = 0
+    let inFlight
+    let queued = false
     let newestVersion = -1
     let expires
     let reconnecting = false
@@ -67,11 +68,28 @@ export default function useLobby(client, audience, id) {
       }
     }
 
-    async function load() {
-      const request = ++revision
+    function load() {
+      queued = true
+      inFlight ??= loadQueued()
+      return inFlight
+    }
+
+    async function loadQueued() {
+      try {
+        // A burst of broadcasts needs one follow-up snapshot after the current read.
+        while (queued && !controller.signal.aborted) {
+          queued = false
+          await readSnapshot()
+        }
+      } finally {
+        inFlight = null
+      }
+    }
+
+    async function readSnapshot() {
       try {
         const { data, error } = await client.rpc(rpc, { target_session: id }).abortSignal(controller.signal)
-        if (controller.signal.aborted || request !== revision) return
+        if (controller.signal.aborted) return
         if (error && error.code !== '42501') throw error
         if (data && data.version < newestVersion) return
         if (data) newestVersion = data.version
@@ -93,7 +111,7 @@ export default function useLobby(client, audience, id) {
         expires = window.setTimeout(load, Math.max(0, Date.parse(data.expires_at) - Date.now()))
         if (navigator.onLine && !reconnecting) subscribe()
       } catch {
-        if (!controller.signal.aborted && request === revision) {
+        if (!controller.signal.aborted) {
           setView(previous => ({ ...previous, status: previous.lobby ? 'ready' : 'error', error: true }))
         }
       }
