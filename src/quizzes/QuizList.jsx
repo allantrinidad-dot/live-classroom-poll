@@ -41,7 +41,7 @@ export default function QuizList() {
         }}>Try again</button>
       </div>}
       {state.status === 'ready' && (state.quizzes.length ? (
-        <ul className="quiz-grid">
+        <ul className="quiz-grid" role="list">
           {state.quizzes.map(quiz => (
             <li key={quiz.id}>
               <a href={quizPath(quiz.id)} className="quiz-card">
@@ -60,7 +60,9 @@ export default function QuizList() {
           ))}
         </ul>
       ) : <div className="quiz-empty"><BookOpen size={24} aria-hidden="true" />
-        <h3>No quizzes yet</h3><p>Create a quiz to start writing questions.</p></div>)}
+        <h3>No quizzes yet</h3><p>Create a quiz to start writing questions.</p>
+        <button className="host-action secondary" type="button" onClick={() => setCreating(true)}>Create your first quiz</button>
+      </div>)}
       {creating && <QuizDialog title="Create quiz" action="Create quiz" failure="We couldn’t create the quiz. Try again."
         onClose={() => setCreating(false)} onSubmit={async form => {
           const quiz = await saveQuiz(null, readQuizDetails(form))

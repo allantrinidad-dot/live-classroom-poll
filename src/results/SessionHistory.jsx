@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, ArrowUpRight, CalendarDays, History, UsersRound } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, BarChart3, CalendarDays, History, UsersRound } from 'lucide-react'
 import { dashboardPath } from '../auth/auth.js'
 import Skeleton from '../ui/Skeleton.jsx'
 import { readHistory, resultsPath, sessionDate, wholeNumber } from './resultsData.js'
@@ -40,10 +40,11 @@ export default function SessionHistory() {
       </div>
       <span className="results-hero-icon" aria-hidden="true"><History size={42} /></span>
     </header>
-    {view.entries.length > 0 && <ul className="history-list" aria-label="Completed sessions">
+    {view.entries.length > 0 && <ul className="history-list" role="list" aria-label="Completed sessions">
       {view.entries.map(entry => (
         <li key={entry.id}>
           <a href={resultsPath(entry.id)}>
+            <span className="history-entry-icon" aria-hidden="true"><BarChart3 size={18} /></span>
             <div className="history-entry">
               <h2>{entry.quiz_title}</h2>
               <div className="history-details">

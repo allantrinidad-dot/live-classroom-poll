@@ -1,17 +1,8 @@
 import { getStudentClient, supabase } from '../lib/supabase.js'
 
-export const joinPath = '/join'
-export const joinCodePattern = /^[2-9A-HJ-NP-Z]{6}$/
-export const hostLobbyPath = id => '/host/sessions/' + id
-export const studentLobbyPath = id => '/student/sessions/' + id
+export { hostLobbyPath, joinPath, studentLobbyPath } from '../routes.js'
 
-export function lobbyIdFromPath(path, audience) {
-  const prefix = '/' + audience + '/sessions/'
-  const id = path.slice(prefix.length)
-  return path.startsWith(prefix) && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)
-    ? id.toLowerCase()
-    : null
-}
+export const joinCodePattern = /^[2-9A-HJ-NP-Z]{6}$/
 
 export function sessionState(session) {
   if (session.status === 'closed') return 'Closed'

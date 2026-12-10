@@ -1,10 +1,10 @@
-import { useState } from 'react'
-import { Activity, ArrowLeft, BarChart3, CheckCheck, Radio, UsersRound } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Activity, ArrowLeft, BarChart3, CheckCheck, Maximize2, Minimize2, Radio, UsersRound } from 'lucide-react'
 import { supabase } from '../lib/supabase.js'
 import { finished, hostLobbyPath } from '../sessions/sessionData.js'
 import useLobby from '../sessions/useLobby.js'
 import Skeleton from '../ui/Skeleton.jsx'
-import { historyPath, percent, sessionDate, wholeNumber } from './resultsData.js'
+import { percent, sessionDate, wholeNumber } from './resultsData.js'
 import './results.css'
 
 function Metric({ icon: Icon, label, value, detail }) {
@@ -20,15 +20,15 @@ function ResultChart({ question }) {
   return <figure className="result-chart" aria-labelledby="chart-title">
     <figcaption>
       <h2 id="chart-title">{question.prompt}</h2>
-      <p>{question.submitted_votes
+      <p className={question.submitted_votes ? 'chart-explanation' : undefined}>{question.submitted_votes
         ? 'Percentages are based on the answers submitted for this question.'
         : 'No votes have been submitted for this question.'}</p>
     </figcaption>
-    <ul className="result-bars">
-      {question.choices.map(choice => (
+    <ul className="result-bars" role="list">
+      {question.choices.map((choice, index) => (
         <li key={choice.id}>
           <div className="result-bar-label">
-            <span>{choice.label}</span>
+            <span><span className="result-choice-letter" aria-hidden="true">{String.fromCharCode(65 + index)}</span><span>{choice.label}</span></span>
             <span>{wholeNumber.format(choice.votes)} {choice.votes === 1 ? 'vote' : 'votes'}
               <strong>{percent(choice.votes, question.submitted_votes)}</strong></span>
           </div>
@@ -44,6 +44,19 @@ function ResultChart({ question }) {
 export default function HostResults({ sessionId }) {
   const view = useLobby(supabase, 'results', sessionId)
   const [selection, setSelection] = useState('')
+  const [presenting, setPresenting] = useState(false)
+  const presentationButton = useRef(null)
+
+  useEffect(() => {
+    if (!presenting) return
+    function exitOnEscape(event) {
+      if (event.key !== 'Escape') return
+      setPresenting(false)
+      presentationButton.current?.focus()
+    }
+    window.addEventListener('keydown', exitOnEscape)
+    return () => window.removeEventListener('keydown', exitOnEscape)
+  }, [presenting])
   const report = view.lobby
   const archived = report && finished(report)
   const question = report?.questions.find(item => item.id === (selection || report.active_question_id)) ?? report?.questions[0]
@@ -53,11 +66,14 @@ export default function HostResults({ sessionId }) {
   const date = report && (report.closed_at ?? (archived ? report.expires_at : report.created_at))
   const connection = view.error ? 'Couldn’t load the latest results.' : 'Reconnecting to live results…'
 
-  return <div className="results-page">
-    <nav className="results-nav" aria-label="Session navigation">
-      <a className="host-action secondary" href={hostLobbyPath(sessionId)}><ArrowLeft size={16} aria-hidden="true" /> Session lobby</a>
-      <a className="host-action secondary" href={historyPath}>Session history</a>
-    </nav>
+  return <div className={'results-page' + (presenting ? ' presentation-view' : '')}>
+    <div className="results-nav">
+      {!presenting && <a className="host-action secondary" href={hostLobbyPath(sessionId)}><ArrowLeft size={16} aria-hidden="true" /> Session lobby</a>}
+      {report && <button ref={presentationButton} className="host-action secondary presentation-toggle" type="button"
+        onClick={() => setPresenting(current => !current)}>
+        {presenting ? <><Minimize2 size={18} aria-hidden="true" /> Exit presentation</> : <><Maximize2 size={18} aria-hidden="true" /> Present results</>}
+      </button>}
+    </div>
     {view.status === 'loading' && <Skeleton label="Loading results…" count={3} />}
     {view.status === 'missing' && <div className="quiz-empty">
       <h1>Results unavailable</h1><p>These results are unavailable to your host account.</p>
@@ -71,7 +87,7 @@ export default function HostResults({ sessionId }) {
         <div>
           <span className="result-state"><Radio size={15} aria-hidden="true" /> {archived ? 'Archived' : view.liveError ? 'Connecting' : 'Live'}</span>
           <h1>{heading}</h1>
-          <p>{report.quiz_title} <span aria-hidden="true">·</span> {archived ? 'Ended' : 'Created'} <time dateTime={date}>{sessionDate.format(new Date(date))}</time></p>
+          <p>{report.quiz_title}<span className="result-date"> <span aria-hidden="true">·</span> {archived ? 'Ended' : 'Created'} <time dateTime={date}>{sessionDate.format(new Date(date))}</time></span></p>
         </div>
         <span className="results-hero-icon" aria-hidden="true"><BarChart3 size={42} /></span>
       </header>

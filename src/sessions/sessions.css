@@ -1,5 +1,3 @@
-.landing-actions { display: flex; flex-wrap: wrap; gap: .65rem; }
-.landing-actions .host-action { margin-top: 1.05rem; }
 .lobby-hero { display: flex; justify-content: space-between; align-items: flex-start; gap: 1.1rem; }
 .lobby-hero h1 { margin-top: .55rem; }
 .lobby-grid { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 1rem; margin-top: 1rem; align-items: start; }
@@ -138,3 +136,37 @@
 .host-current-question h2 { margin: 0 0 .65rem; font-size: 1.15rem; overflow-wrap: anywhere; }
 .live-connection { margin: 0 0 1rem; }
 .student-lobby h1:focus { outline: none; }
+
+.lobby-panel { border-radius: 1.25rem; }
+.lobby-panel:has(.session-code) {
+  background: radial-gradient(ellipse at 0 0, var(--accent-soft), transparent 75%), var(--surface);
+}
+.lobby-panel .field .session-code {
+  min-height: 4rem;
+  border-color: var(--accent-line);
+  background: var(--surface);
+  color: var(--link);
+  font-variant-numeric: tabular-nums;
+}
+.participant-list li { background: var(--paper); }
+.student-lobby .question-progress progress { width: 100%; }
+.student-lobby .question-progress {
+  padding: .75rem .85rem;
+  border-radius: .85rem;
+  background: var(--paper);
+}
+.student-ballot { margin-top: 1.1rem; }
+.student-ballot legend { font-size: clamp(1.25rem, 3vw, 1.65rem); letter-spacing: -.025em; }
+.vote-option {
+  min-height: 3.45rem;
+  border-radius: .9rem;
+  background: var(--paper);
+  font-weight: 700;
+}
+.vote-option:has(:checked) .vote-option-letter { background: var(--accent); color: var(--accent-ink); }
+.vote-receipt, .student-end { text-align: center; }
+.student-wait { border-color: var(--accent-line); background: var(--accent-soft); color: var(--link); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .vote-option { transition: background-color .16s ease, border-color .16s ease; }
+}

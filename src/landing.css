@@ -1,0 +1,111 @@
+.landing-topbar { border-bottom: 1px solid var(--line); }
+.landing-page { padding-block-start: clamp(1.2rem, 3vw, 2.4rem); }
+.landing-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.5rem, 5vw, 4.25rem);
+  padding: clamp(1.35rem, 5vw, 4.2rem);
+  border: 1px solid var(--line);
+  border-radius: 1.75rem;
+  background: radial-gradient(ellipse at 0 5%, var(--accent-soft), transparent 55%), var(--surface);
+  box-shadow: var(--shadow-card);
+}
+.landing-kicker {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin: 0 0 1rem;
+  color: var(--link);
+  font-size: .82rem;
+  font-weight: 800;
+}
+.landing-copy h1 {
+  margin: 0;
+  font-size: clamp(2.65rem, 5.95vw, 5.15rem);
+  font-weight: 800;
+  letter-spacing: -.075em;
+  line-height: 1.02;
+}
+.landing-copy h1 span { color: var(--link); }
+.landing-intro {
+  max-width: 32rem;
+  margin: 1.2rem 0 0;
+  color: var(--muted);
+  font-size: clamp(.96rem, 1.7vw, 1.12rem);
+  line-height: 1.65;
+}
+.landing-actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.55rem; }
+.landing-actions .host-action { min-height: 3rem; }
+.example-stage {
+  min-width: 0;
+  padding: clamp(.7rem, 2.6vw, 2.15rem);
+  border-radius: 1.45rem;
+  background:
+    radial-gradient(ellipse at 100% 0%, #785bda 0, transparent 65%),
+    repeating-linear-gradient(0deg, #ffffff11 0 1px, transparent 1px 25px),
+    repeating-linear-gradient(90deg, #ffffff11 0 1px, transparent 1px 25px),
+    #27204f;
+}
+.example-chart {
+  display: grid;
+  min-width: 0;
+  gap: .85rem;
+  margin: 0;
+  padding: clamp(1rem, 2.7vw, 1.65rem);
+  border: 1px solid var(--line);
+  border-radius: 1.05rem;
+  background: var(--surface);
+  box-shadow: 0 1rem 2.5rem #1a123d70;
+}
+.example-chart figcaption, .example-count {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  color: var(--link);
+  font-size: .81rem;
+  font-weight: 800;
+}
+.example-count {
+  justify-self: start;
+  margin: .25rem 0 0;
+  padding: .4rem .65rem;
+  border-radius: 1rem;
+  background: var(--success-surface);
+  color: var(--success-ink);
+}
+.example-chart h2 { margin: 0; font-size: clamp(1.15rem, 2.2vw, 1.55rem); line-height: 1.28; letter-spacing: -.035em; }
+.example-chart ul { display: grid; gap: .8rem; margin: .25rem 0 0; padding: 0; list-style: none; }
+.example-chart li { display: flex; align-items: center; gap: .65rem; }
+.example-letter { display: grid; width: 2rem; height: 2rem; flex-shrink: 0; place-items: center; border-radius: .55rem; background: var(--accent-soft); color: var(--link); font-size: .8rem; font-weight: 800; }
+.example-value { flex: 1; min-width: 0; font-size: .86rem; }
+.example-value > div:first-child { display: flex; justify-content: space-between; gap: .5rem; }
+.example-value strong { font-variant-numeric: tabular-nums; }
+.example-track { height: .46rem; margin-top: .35rem; border-radius: 1rem; background: var(--surface-muted); }
+.example-track span { display: block; height: 100%; border-radius: inherit; background: var(--accent-line); }
+.example-chart li:first-child .example-track span { background: var(--accent); }
+.landing-roles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .95rem; margin-top: 1rem; }
+.landing-roles article {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: .85rem;
+  padding: clamp(1rem, 2vw, 1.45rem);
+  border: 1px solid var(--line);
+  border-radius: 1.15rem;
+  background: var(--surface);
+}
+.landing-role-icon { display: grid; width: 2.75rem; height: 2.75rem; place-items: center; border-radius: .75rem; background: var(--accent-soft); color: var(--link); }
+.landing-role-icon.student { background: var(--success-surface); color: var(--success-ink); }
+.landing-roles h2 { margin: 0; font-size: 1rem; }
+.landing-roles p { margin: .3rem 0 0; color: var(--muted); line-height: 1.5; font-size: .88rem; }
+
+@media (max-width: 56rem) {
+  .landing-hero { grid-template-columns: minmax(0, 1fr); }
+  .desktop-break { display: none; }
+  .example-stage { padding: clamp(.75rem, 4vw, 2rem); }
+}
+@media (max-width: 36rem) {
+  .landing-hero { border-radius: 1.25rem; }
+  .landing-roles { grid-template-columns: 1fr; }
+}

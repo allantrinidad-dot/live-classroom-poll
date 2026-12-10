@@ -1,12 +1,7 @@
 import { supabase } from '../lib/supabase.js'
 
-export const loginPath = '/host/sign-in'
-export const signupPath = '/host/sign-up'
-export const forgotPath = '/host/forgot-password'
-export const dashboardPath = '/host/dashboard'
-export const logoutPath = '/host/sign-out'
-export const confirmPath = '/auth/confirm'
-export const recoveryPath = '/auth/recover'
+import { recoveryPath } from '../routes.js'
+export { confirmPath, dashboardPath, forgotPath, loginPath, logoutPath, recoveryPath, signupPath } from '../routes.js'
 
 const recoveryKey = 'classroom-poll-host-recovery'
 const recoveryLifetime = 15 * 60 * 1000

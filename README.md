@@ -111,6 +111,28 @@ Use **Session history** from the host dashboard to find closed or expired sessio
 
 A hosted production-preview run used a confirmed owner, a separate confirmed host, and two independent anonymous students. It verified zero-vote results, per-vote updates, concurrent voting, reconnect catch-up, private access, and saved history after reloading and signing in again. Chrome layouts passed at 320, 375, 768, and 1440 pixels. Four Axe scans of the results and history in light and dark modes found zero violations.
 
+## Project results in the classroom
+
+Open **View live results** in the host lobby and choose **Present results**. This enlarges answer labels and bars and hides the workspace navigation. The same private live subscription continues updating results. Press Escape or choose **Exit presentation** to return to the host view. Keep the host lobby open in a separate tab if you want to advance questions while projecting the chart.
+
+## Interface screenshots
+
+These captures show the production preview with disposable quiz and student data.
+
+| View | Captures |
+| --- | --- |
+| Desktop | [Landing page](docs/screenshots/desktop-landing.png) · [Host sign-in in dark mode](docs/screenshots/desktop-host-sign-in.png) · [Live projector view](docs/screenshots/desktop-projector.png) |
+| Tablet | [Quiz editor](docs/screenshots/tablet-quiz-editor.png) · [Session history in dark mode](docs/screenshots/tablet-session-history.png) |
+| Mobile | [Student ballot](docs/screenshots/mobile-student-ballot.png) |
+
+### Step 9 verification
+
+The landing page loads independently of Supabase and the host and student workspaces. Its initial production JavaScript fell from 140.63 kB gzip in Step 8 to 74.24 kB gzip. Measurements use local production builds.
+
+Browser verification uses a local production preview connected to hosted Supabase. Real confirmed hosts and independent anonymous students cover live questions and results, concurrent voting, reconnection, private access, and history after reload and sign-in. Chrome, Firefox, and Playwright WebKit cover the hosted workflow. Native Safari covers landing navigation and student form validation. Checks include keyboard controls, saved color modes, reduced motion, and responsive layouts.
+
+The hosted Auth settings were checked again. Local browser tests simulate email callback responses. The most recent live email delivery check was in Step 3. Production hosting and a physical projector check remain for final verification.
+
 ## Database verification
 
 `npm run test:db` uses `POLL_TEST_DATABASE_URL` from your shell. Point it at a disposable local PostgreSQL server with an administrator account. The runner creates a new randomly named test database, uses separate client connections, and removes that database on completion. Auth and Realtime interfaces use local SQL test substitutes. Hosted Auth and WebSocket delivery require a separate hosted test.

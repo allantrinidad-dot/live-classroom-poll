@@ -1,70 +1,66 @@
-import { BarChart3, GraduationCap, MonitorUp, UsersRound } from 'lucide-react'
-import { loginPath } from './auth/auth.js'
-import { joinPath } from './sessions/sessionData.js'
+import { ArrowRight, BarChart3, DoorOpen, MonitorUp, Radio, UsersRound } from 'lucide-react'
+import { joinPath, loginPath } from './routes.js'
+import Brand from './ui/Brand.jsx'
 import ThemeToggle from './ui/ThemeToggle.jsx'
+import './landing.css'
 
 const sampleResults = [
-  { option: 'A', label: 'Mars', percent: 68 },
-  { option: 'B', label: 'Venus', percent: 20 },
-  { option: 'C', label: 'Jupiter', percent: 12 },
+  { label: 'Mars', votes: 17 },
+  { label: 'Venus', votes: 5 },
+  { label: 'Jupiter', votes: 3 },
 ]
 
 function SampleResults() {
-  return (
-    <figure className="results">
-      <figcaption><BarChart3 size={17} aria-hidden="true" /> Example results</figcaption>
+  return <div className="example-stage">
+    <figure className="example-chart">
+      <figcaption><BarChart3 size={16} aria-hidden="true" /> Example results</figcaption>
       <h2>Which planet is known as the Red Planet?</h2>
-      <ul aria-label="Example vote percentages">
-        {sampleResults.map(({ option, label, percent }) => (
-          <li key={option} className={option === 'A' ? 'leading-result' : undefined}>
-            <span className="choice-letter" aria-hidden="true">{option}</span>
-            <div className="result-value">
-              <div><span>{label}</span><strong>{percent}%</strong></div>
-              <div className="result-track" aria-hidden="true">
-                <span style={{ width: percent + '%' }} />
-              </div>
+      <ul role="list" aria-label="Example vote percentages">
+        {sampleResults.map(({ label, votes }, index) => (
+          <li key={label}>
+            <span className="example-letter" aria-hidden="true">{String.fromCharCode(65 + index)}</span>
+            <div className="example-value">
+              <div><span>{label}</span><strong>{votes * 4}%</strong></div>
+              <div className="example-track" aria-hidden="true"><span style={{ width: votes * 4 + '%' }} /></div>
             </div>
           </li>
         ))}
       </ul>
+      <p className="example-count"><UsersRound size={16} aria-hidden="true" /> 25 responses</p>
     </figure>
-  )
+  </div>
 }
 
 export default function Landing() {
-  return (
-    <>
-      <a className="skip-link" href="#main">Skip to content</a>
-      <header className="topbar">
-        <div className="brand">
-          <span className="product-mark"><GraduationCap size={23} aria-hidden="true" /></span>
-          <span>Classroom Poll</span>
-        </div>
-        <ThemeToggle />
-      </header>
-      <main id="main" className="page" tabIndex={-1}>
-        <section className="hero" aria-labelledby="page-title">
-          <div className="hero-copy">
-            <h1 id="page-title">Live Classroom<br className="desktop-break" /> Poll and Quiz</h1>
-            <p>Run a classroom quiz, give everyone a chance to answer, and see what the class understands while the lesson is still underway.</p>
-            <div className="landing-actions">
-              <a className="host-action" href={joinPath}>Join a session</a>
-              <a className="host-action secondary" href={loginPath}>Host sign in</a>
-            </div>
+  return <>
+    <a className="skip-link" href="#main">Skip to content</a>
+    <header className="topbar landing-topbar">
+      <Brand />
+      <ThemeToggle />
+    </header>
+    <main id="main" className="page landing-page" tabIndex={-1}>
+      <section className="landing-hero" aria-labelledby="page-title">
+        <div className="landing-copy">
+          <p className="landing-kicker"><Radio size={16} aria-hidden="true" /> Live classroom polls and quizzes</p>
+          <h1 id="page-title">Make every<br className="desktop-break" /> answer <span>count.</span></h1>
+          <p className="landing-intro">Ask a question, hear from the whole class, and see what everyone understands while the lesson is still underway.</p>
+          <div className="landing-actions">
+            <a className="host-action" href={joinPath}><DoorOpen size={19} aria-hidden="true" /> Join a session <ArrowRight size={17} aria-hidden="true" /></a>
+            <a className="host-action secondary" href={loginPath}>Host sign in</a>
           </div>
-          <SampleResults />
-        </section>
-        <section className="roles" aria-label="Classroom workflow">
-          <article>
-            <span className="role-icon host"><MonitorUp size={21} aria-hidden="true" /></span>
-            <div><h2>For hosts</h2><p>Prepare questions, lead a live session, and review class results.</p></div>
-          </article>
-          <article>
-            <span className="role-icon student"><UsersRound size={21} aria-hidden="true" /></span>
-            <div><h2>For students</h2><p>Join with a class code and nickname, then vote from any device.</p></div>
-          </article>
-        </section>
-      </main>
-    </>
-  )
+        </div>
+        <SampleResults />
+      </section>
+      <section className="landing-roles" aria-label="Classroom workflow">
+        <article>
+          <span className="landing-role-icon"><MonitorUp size={22} aria-hidden="true" /></span>
+          <div><h2>For hosts</h2><p>Build a quiz, run a session, and present the live results.</p></div>
+        </article>
+        <article>
+          <span className="landing-role-icon student"><UsersRound size={22} aria-hidden="true" /></span>
+          <div><h2>For students</h2><p>Use a class code and nickname to answer from any device.</p></div>
+        </article>
+      </section>
+    </main>
+  </>
 }

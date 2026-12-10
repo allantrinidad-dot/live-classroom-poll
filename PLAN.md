@@ -34,7 +34,7 @@ Use the private host-only results topic to signal committed votes, and refresh t
 
 ## Step 9 · Premium UI and testing
 
-Review desktop, tablet, mobile, keyboard navigation, reduced motion, validation, error states, and recovery from network failures. Run database and browser regressions and verify concurrent voting and host navigation.
+Unify the landing, host workspace, and student screens around the shared color, type, and component styles. Give hosts a projector view with readable live charts and keyboard exit. Check the hosted workflow across Chrome, Firefox, and WebKit, with native Safari smoke checks where available. Verify both color modes, reduced motion, responsive layouts, and saved history. Capture production-preview screenshots, compare the landing bundle, and scan source, build output, and Git history for credentials.
 
 ## Step 10 · Public deployment
 

@@ -1,9 +1,5 @@
 import { supabase } from '../lib/supabase.js'
-import { hostLobbyPath, lobbyIdFromPath } from '../sessions/sessionData.js'
-
-export const historyPath = '/host/history'
-export const resultsPath = id => hostLobbyPath(id) + '/results'
-export const resultsIdFromPath = path => path.endsWith('/results') ? lobbyIdFromPath(path.slice(0, -8), 'host') : null
+export { historyPath, resultsPath } from '../routes.js'
 
 export const wholeNumber = new Intl.NumberFormat()
 export const sessionDate = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })

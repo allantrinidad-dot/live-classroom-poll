@@ -9,6 +9,7 @@ import { advanceQuestion, beginSession, closeSession, finished, joinPath, sessio
 import useLobby from './useLobby.js'
 import QuestionProgress from './QuestionProgress.jsx'
 import { resultsPath } from '../results/resultsData.js'
+import './sessions.css'
 
 const clockFormat = new Intl.DateTimeFormat(undefined, { timeStyle: 'short' })
 

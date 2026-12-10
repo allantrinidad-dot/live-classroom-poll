@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { GraduationCap, History, LogOut } from 'lucide-react'
+import { History, LayoutGrid, LogOut } from 'lucide-react'
 import { supabase } from '../lib/supabase.js'
+import Brand from '../ui/Brand.jsx'
 import Skeleton from '../ui/Skeleton.jsx'
 import ThemeToggle from '../ui/ThemeToggle.jsx'
 import QuizEditor from '../quizzes/QuizEditor.jsx'
@@ -60,17 +61,21 @@ export function HostDashboard({ user, quizId, sessionId, resultsId, history }) {
   return (
     <>
       <a className="skip-link" href="#main">Skip to content</a>
-      <header className="topbar">
-        <a className="brand host-brand" href="/">
-          <span className="product-mark"><GraduationCap size={23} aria-hidden="true" /></span>
-          Classroom Poll
-        </a>
+      <header className="topbar host-topbar">
+        <Brand />
         <div className="host-actions">
-          {!history && !resultsId && <a className="host-action secondary host-history-link" href={historyPath} aria-label="Session history">
-            <History size={17} aria-hidden="true" /> <span>Session history</span>
-          </a>}
+          <nav className="workspace-nav" aria-label="Host workspace">
+            <a href={dashboardPath} aria-current={!history && !quizId && !sessionId && !resultsId ? 'page' : undefined}>
+              <LayoutGrid size={17} aria-hidden="true" /> Quizzes
+            </a>
+            <a href={historyPath} aria-current={history ? 'page' : undefined}>
+              <History size={17} aria-hidden="true" /> Session history
+            </a>
+          </nav>
           <ThemeToggle />
-          <a className="host-action secondary" href={logoutPath}><LogOut size={17} aria-hidden="true" /> Sign out</a>
+          <a className="host-action secondary host-logout" aria-label="Sign out" href={logoutPath}>
+            <LogOut size={17} aria-hidden="true" /> <span>Sign out</span>
+          </a>
         </div>
       </header>
       <main id="main" className="page" tabIndex={-1}>

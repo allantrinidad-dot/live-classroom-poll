@@ -32,6 +32,10 @@ Add ordered host advancement and session completion, and deliver the active ques
 
 Show the owning host live vote totals, answer shares, and response rates. Add question review and a history of completed and expired sessions. Use private Realtime notices and an authorized snapshot to recover from interruptions. Verify concurrent votes, owner-only access, automatic updates, and persisted results across reload and sign-in before marking the card Done.
 
+## Step 9 · Premium interface and comprehensive testing
+
+Redesign the public, host, and student screens as a single product. Add a projector view that continues using the private results feed. Verify accessibility, layouts, and browser compatibility while exercising the real Supabase workflow. Capture screenshots and record measured performance, credential scan results, and any remaining checks.
+
 ## Later milestone template
 
 Move the matching card to In Progress. Implement only the named milestone in PLAN.md. Review the changes, test the affected behavior and permissions, commit, and move the card to Done after verification.

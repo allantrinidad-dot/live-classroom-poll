@@ -1,15 +1,7 @@
 import { supabase } from '../lib/supabase.js'
 
 const fields = 'id,title,description,updated_at,frozen_at'
-const quizPrefix = '/host/quizzes/'
-const quizIdFormat = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
-
-export const quizPath = id => quizPrefix + id
-export function quizIdFromPath(path) {
-  if (!path.startsWith(quizPrefix)) return null
-  const id = path.slice(quizPrefix.length)
-  return quizIdFormat.test(id) ? id : null
-}
+export { quizPath } from '../routes.js'
 
 function unwrap({ data, error }) {
   if (error) throw error

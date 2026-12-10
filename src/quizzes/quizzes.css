@@ -8,18 +8,18 @@
 .quiz-heading { margin-bottom: .9rem; }
 .quiz-heading h2 { margin: 0; font-size: clamp(1.22rem, 2.8vw, 1.55rem); letter-spacing: -.026em; }
 .quiz-grid, .question-list { list-style: none; margin: 0; padding: 0; }
-.quiz-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
+.quiz-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1rem; }
 .quiz-grid > li { min-width: 0; }
 .quiz-card {
   display: flex;
   flex-direction: column;
-  min-height: 12rem;
+  min-height: 13.4rem;
   height: 100%;
   gap: .65rem;
-  padding: 1.2rem;
+  padding: 1.3rem;
   border: 1px solid var(--line);
-  border-radius: 1rem;
-  background: var(--surface);
+  border-radius: 1.2rem;
+  background: linear-gradient(160deg, var(--surface), var(--paper));
   color: var(--ink);
   text-decoration: none;
   box-shadow: var(--shadow-small);
@@ -37,8 +37,8 @@
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
-.quiz-card-icon { display: grid; place-items: center; width: 2.55rem; height: 2.55rem; border-radius: .65rem; color: var(--link); background: var(--accent-soft); }
-.quiz-card-footer { margin-top: auto; padding-top: .7rem; color: var(--muted); font-size: .81rem; }
+.quiz-card-icon { display: grid; place-items: center; width: 2.55rem; height: 2.55rem; border: 1px solid var(--accent-line); border-radius: .75rem; color: var(--link); background: var(--accent-soft); }
+.quiz-card-footer { margin-top: auto; border-top: 1px solid var(--line); padding-top: .7rem; color: var(--muted); font-size: .81rem; }
 .quiz-status { display: inline-flex; align-items: center; padding: .26rem .62rem; border-radius: 99rem; background: var(--accent-soft); color: var(--link); font-size: .75rem; font-weight: 800; }
 .quiz-status.locked { color: var(--ink); background: var(--surface-muted); }
 .quiz-empty {
@@ -47,8 +47,9 @@
   gap: .5rem;
   padding: clamp(1.2rem, 4vw, 2.4rem);
   border: 1px dashed var(--border);
-  border-radius: 1rem;
+  border-radius: 1.2rem;
   background: var(--surface);
+  box-shadow: var(--shadow-small);
   text-align: center;
 }
 .quiz-empty h1, .quiz-empty h3, .quiz-empty p { margin: 0; }
@@ -68,12 +69,13 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: .75rem;
-  padding: .85rem;
+  padding: 1rem;
   border: 1px solid var(--line);
-  border-radius: .8rem;
+  border-radius: 1rem;
   background: var(--surface);
+  box-shadow: var(--shadow-small);
 }
-.question-number { display: grid; place-items: center; min-width: 2.25rem; min-height: 2.25rem; border-radius: .6rem; padding: .15rem; background: var(--accent-soft); color: var(--link); font-weight: 800; }
+.question-number { display: grid; place-items: center; min-width: 2.25rem; min-height: 2.25rem; border: 1px solid var(--accent-line); border-radius: .75rem; padding: .15rem; background: var(--accent-soft); color: var(--link); font-weight: 800; }
 .question-main h3 { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
 .question-main p { margin: .3rem 0 0; color: var(--muted); font-size: .83rem; }
 .icon-action { min-width: 2.75rem; padding: 0; }
@@ -87,7 +89,7 @@
   max-height: calc(100% - 1.4rem);
   padding: clamp(1rem, 3.5vw, 1.8rem);
   border: 1px solid var(--line);
-  border-radius: 1rem;
+  border-radius: 1.3rem;
   background: var(--surface);
   color: var(--ink);
   box-shadow: var(--shadow-dialog);
@@ -124,9 +126,12 @@
 .question-preview ol { display: grid; gap: .48rem; margin: 0; padding: 0; list-style: upper-alpha inside; }
 .question-preview li { padding: .6rem .75rem; border: 1px solid var(--line); border-radius: .6rem; background: var(--surface-muted); overflow-wrap: anywhere; }
 
-@media (max-width: 51rem) {
+@media (max-width: 54rem) {
   .quiz-editor-header { flex-direction: column; }
   .quiz-editor-actions { justify-content: flex-start; }
+}
+
+@media (max-width: 51rem) {
   .question-row { grid-template-columns: auto minmax(0, 1fr); }
   .question-actions { grid-column: 2; }
 }
@@ -137,3 +142,7 @@
   .quiz-dialog .choice-row { column-gap: .25rem; }
   .correct-choice { font-size: .76rem; }
 }
+
+.quiz-card-footer svg, .quiz-empty > svg { color: var(--link); }
+.quiz-empty > :is(button, a) { margin-top: .35rem; }
+.question-actions .icon-action:not(.danger-text) { color: var(--link); }

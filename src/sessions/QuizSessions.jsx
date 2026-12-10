@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ArrowUpRight, Play } from 'lucide-react'
 import Skeleton from '../ui/Skeleton.jsx'
+import './sessions.css'
 import QuizDialog from '../quizzes/QuizDialog.jsx'
 import { hostLobbyPath, launchSession, listSessions, sessionError, sessionState } from './sessionData.js'
 
