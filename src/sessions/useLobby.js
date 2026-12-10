@@ -1,78 +1,123 @@
 import { useEffect, useRef, useState } from 'react'
 import { finished } from './sessionData.js'
-import { readPollQuestion } from './voteData.js'
 
+const questionEvent = ['question', 'question_changed']
 const eventsByAudience = {
-  host: [['roster', 'roster_changed'], ['lobby', 'lobby_changed']],
-  student: [['lobby', 'lobby_changed']],
+  host: [['roster', 'roster_changed'], ['lobby', 'lobby_changed'], questionEvent],
+  student: [['lobby', 'lobby_changed'], questionEvent],
 }
 
 export default function useLobby(client, audience, id) {
-  const [view, setView] = useState({ status: 'loading', lobby: null, poll: null, error: false, liveError: false })
+  const [view, setView] = useState({ status: 'loading', lobby: null, error: false, liveError: false })
   const refresh = useRef(null)
 
   useEffect(() => {
     const controller = new AbortController()
     let revision = 0
+    let newestVersion = -1
     let expires
-    const channels = []
-    const disconnected = new Set()
+    let reconnecting = false
+    const channels = new Map()
+    const ready = new Set()
+    const topics = eventsByAudience[audience]
     const rpc = audience === 'host' ? 'get_host_lobby' : 'get_student_lobby'
 
+    function disconnectNotice() {
+      if (!controller.signal.aborted) setView(previous => ({ ...previous, liveError: true }))
+    }
+
+    async function removeChannels() {
+      const current = [...channels.values()]
+      channels.clear()
+      ready.clear()
+      await Promise.allSettled(current.map(channel => client.removeChannel(channel)))
+    }
+
+    function subscribe() {
+      for (const [kind, event] of topics) {
+        if (channels.has(kind)) continue
+        const channel = client.channel('poll:' + id + ':' + kind, { config: { private: true } })
+        channels.set(kind, channel)
+        channel.on('broadcast', { event }, notification => {
+          if (kind === 'question') {
+            const version = notification.payload?.version
+            if (Number.isSafeInteger(version)) {
+              if (version <= newestVersion) return
+              newestVersion = version
+            }
+          }
+          void load()
+        }).subscribe(status => {
+          if (controller.signal.aborted || channels.get(kind) !== channel) return
+          if (status === 'SUBSCRIBED') {
+            ready.add(kind)
+            // Fill in changes missed while joining or reconnecting.
+            if (ready.size === topics.length) void load()
+          } else {
+            ready.delete(kind)
+            disconnectNotice()
+            if (status === 'CLOSED') {
+              channels.delete(kind)
+              if (navigator.onLine && !reconnecting) void load()
+            }
+          }
+        })
+      }
+    }
+
     async function load() {
-      const version = ++revision
+      const request = ++revision
       try {
         const { data, error } = await client.rpc(rpc, { target_session: id }).abortSignal(controller.signal)
-        if (controller.signal.aborted || version !== revision) return
+        if (controller.signal.aborted || request !== revision) return
         if (error && error.code !== '42501') throw error
-        let lobby = data
-        let poll = null
-        if (audience === 'student' && lobby?.status === 'open' && !finished(lobby)) {
-          poll = await readPollQuestion(client, id, controller.signal)
-          if (controller.signal.aborted || version !== revision) return
-          // A close, expiry, or permission change can happen between the two reads.
-          lobby = poll ? { ...lobby, status: poll.status } : null
-        }
+        if (data && data.version < newestVersion) return
+        if (data) newestVersion = data.version
 
         clearTimeout(expires)
-        setView(previous => ({ ...previous, status: lobby ? 'ready' : 'missing', lobby, poll, error: false }))
-        if (!lobby || finished(lobby)) {
-          for (const channel of channels.splice(0)) void client.removeChannel(channel)
+        const active = data && !finished(data)
+        setView({
+          status: data ? 'ready' : 'missing',
+          lobby: data,
+          error: false,
+          liveError: Boolean(active && (!navigator.onLine || ready.size < topics.length)),
+        })
+        if (!active) {
+          void removeChannels()
           return
         }
 
-        // A single timer updates the expiry state. Network reads otherwise follow live events or user action.
-        expires = window.setTimeout(load, Math.max(0, Date.parse(lobby.expires_at) - Date.now()))
-        if (channels.length) return
-        for (const [kind, event] of eventsByAudience[audience]) {
-          const channel = client.channel('poll:' + id + ':' + kind, { config: { private: true } })
-          channels.push(channel)
-          channel.on('broadcast', { event }, load).subscribe(status => {
-            if (controller.signal.aborted || !channels.includes(channel)) return
-            if (status === 'SUBSCRIBED') {
-              disconnected.delete(channel)
-              void load()
-            } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
-              disconnected.add(channel)
-            }
-            setView(previous => ({ ...previous, liveError: disconnected.size > 0 }))
-          })
-        }
+        // This single deadline handles expiry. Other reads follow live events or reconnection.
+        expires = window.setTimeout(load, Math.max(0, Date.parse(data.expires_at) - Date.now()))
+        if (navigator.onLine && !reconnecting) subscribe()
       } catch {
-        if (!controller.signal.aborted && version === revision) {
+        if (!controller.signal.aborted && request === revision) {
           setView(previous => ({ ...previous, status: previous.lobby ? 'ready' : 'error', error: true }))
         }
       }
     }
 
+    async function restoreConnection() {
+      if (reconnecting || controller.signal.aborted) return
+      reconnecting = true
+      disconnectNotice()
+      await removeChannels()
+      reconnecting = false
+      if (!controller.signal.aborted) void load()
+    }
+
     refresh.current = load
     void load()
+    window.addEventListener('offline', disconnectNotice)
+    window.addEventListener('online', restoreConnection)
     window.addEventListener('focus', load)
     return () => {
       controller.abort()
       clearTimeout(expires)
+      window.removeEventListener('offline', disconnectNotice)
+      window.removeEventListener('online', restoreConnection)
       window.removeEventListener('focus', load)
-      for (const channel of channels) void client.removeChannel(channel)
+      void removeChannels()
     }
   }, [client, audience, id])
 

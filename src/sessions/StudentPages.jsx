@@ -6,6 +6,7 @@ import Skeleton from '../ui/Skeleton.jsx'
 import { finished, joinCodePattern, joinPath, joinSession, studentLobbyPath } from './sessionData.js'
 import useLobby from './useLobby.js'
 import StudentBallot from './StudentBallot.jsx'
+import QuestionProgress from './QuestionProgress.jsx'
 
 export function StudentJoin() {
   const initialCode = new URLSearchParams(window.location.search).get('code')?.trim().toUpperCase()
@@ -83,15 +84,21 @@ function StudentLobbyContent({ client, sessionId }) {
     <button type="button" className="primary-button" onClick={view.reload}>Try again</button>
   </div>
   if (!view.lobby || finished(view.lobby)) return <div className="auth-card">
-    <h1>{view.lobby ? 'Session closed' : 'Session unavailable'}</h1>
-    <p className="intro">{view.lobby ? 'This classroom session has ended.' : 'Use the code from your host to join from this browser.'}</p>
+    <h1>{view.lobby?.status === 'closed' && view.lobby.version > 1 ? 'Quiz complete'
+      : view.lobby ? 'Session closed' : 'Session unavailable'}</h1>
+    <p className="intro" role="status">{view.lobby ? 'This classroom session has ended.' : 'Use the code from your host to join from this browser.'}</p>
     <a href={joinPath} className="primary-button">Join another session</a>
   </div>
 
   const started = Boolean(view.lobby.opened_at)
+  const poll = view.lobby.poll
+  const paused = view.error || view.liveError
   return <div className="auth-card student-lobby">
-    {view.poll?.question ? (
-      <StudentBallot key={view.poll.question.id} client={client} sessionId={sessionId} poll={view.poll} reload={view.reload} />
+    <QuestionProgress progress={poll?.progress} />
+    {paused && <p className="notice lobby-notice live-connection" role="status">Reconnecting to live updates…</p>}
+    {poll?.question ? (
+      <StudentBallot key={poll.question.id} client={client} sessionId={sessionId} poll={poll}
+        reload={view.reload} paused={paused} />
     ) : <>
       <span className="student-status-icon"><Check size={25} aria-hidden="true" /></span>
       <h1>You joined the session</h1>
@@ -100,13 +107,7 @@ function StudentLobbyContent({ client, sessionId }) {
         {started ? 'Session started. Wait for your host.' : 'Waiting for your host to start.'}
       </p>
     </>}
-    {(view.error || view.liveError) && <p className="intro" role="alert">
-      The latest session status couldn’t be loaded. Use Refresh question to try again.
-    </p>}
-    <div className="auth-footer student-lobby-actions">
-      <button type="button" className="host-action secondary" onClick={view.reload}>Refresh question</button>
-      <a href={joinPath}>Join another session</a>
-    </div>
+    <div className="auth-footer"><a href={joinPath}>Join another session</a></div>
   </div>
 }
 

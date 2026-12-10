@@ -43,11 +43,8 @@ export async function closeSession(id) {
   return unwrap(await supabase.rpc('close_poll_session', { target_session: id }))
 }
 
-export async function openFirstQuestion(sessionId, quizId) {
-  const question = unwrap(await supabase.from('questions').select('id').eq('quiz_id', quizId)
-    .order('position').limit(1).maybeSingle())
-  if (!question) throw new Error('No question is available.')
-  return unwrap(await supabase.rpc('set_poll_question', { target_session: sessionId, target_question: question.id }))
+export async function advanceQuestion(sessionId, version) {
+  return unwrap(await supabase.rpc('advance_poll_question', { target_session: sessionId, expected_version: version }))
 }
 
 let pendingIdentity
@@ -79,6 +76,8 @@ export function sessionError(error, fallback) {
   switch (error?.code) {
     case '22023': return 'Add at least one complete question before launching a session.'
     case '42501': return 'This session is unavailable to your account.'
+    case '40001': return 'The question changed in another tab. Review the current question before advancing.'
+    case 'PT409': return 'There are no more questions. You can finish the quiz.'
     case '55000': return 'This session is closed or expired. Reload the lobby for its current status.'
     default: return fallback
   }

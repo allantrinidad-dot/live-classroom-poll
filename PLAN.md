@@ -26,7 +26,7 @@ Open the first question from the started host lobby. Load the student-safe activ
 
 ## Step 7 · Live question updates
 
-Use Supabase Realtime private Broadcast topics for question changes. Authorize reads from `realtime.messages` by host ownership or active participant membership. Use session IDs rather than join codes in topic names. Broadcast a minimal state version and event type from committed database changes. The client subscribes, loads its authorized snapshot, and reconciles any newer event received during the fetch. Reconnect by resubscribing and fetching the current snapshot once. Remove channels on navigation or sign-out and ignore stale versions. No timer-based polling or full-page refresh is required. Keep sensitive data out of broadcasts because authorization is cached while connected. [Realtime authorization](https://supabase.com/docs/guides/realtime/authorization)
+Use the existing private Realtime question topic for ordered transitions and completion. Advance with the host’s expected session version under the same database lock that coordinates with votes. Connected students load an authorized snapshot when a newer version arrives, and clear selections when the active question changes. Rejoin channels and load the current snapshot after an interruption. Remove channels when leaving or completing the lobby. Broadcast only the version because channel authorization is cached while connected. [Realtime authorization](https://supabase.com/docs/guides/realtime/authorization)
 
 ## Step 8 · Live results and history
 

@@ -1,13 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { GraduationCap, LogOut } from 'lucide-react'
 import { supabase } from '../lib/supabase.js'
 import Skeleton from '../ui/Skeleton.jsx'
 import ThemeToggle from '../ui/ThemeToggle.jsx'
 import QuizEditor from '../quizzes/QuizEditor.jsx'
 import QuizList from '../quizzes/QuizList.jsx'
-import HostLobby from '../sessions/HostLobby.jsx'
 import '../quizzes/quizzes.css'
 import { dashboardPath, logoutPath, signOut } from './auth.js'
+
+const HostLobby = lazy(() => import('../sessions/HostLobby.jsx'))
 
 export function HostDashboard({ user, quizId, sessionId }) {
   const [profile, setProfile] = useState({ status: 'loading' })
@@ -73,7 +74,11 @@ export function HostDashboard({ user, quizId, sessionId }) {
             }}>Try again</button>
           </>}
         </section>}
-        {profile.status === 'ready' && (sessionId ? <HostLobby sessionId={sessionId} /> : quizId ? <QuizEditor quizId={quizId} /> : <QuizList />)}
+        {profile.status === 'ready' && (sessionId ? (
+          <Suspense fallback={<Skeleton label="Loading session lobby…" count={2} />}>
+            <HostLobby sessionId={sessionId} />
+          </Suspense>
+        ) : quizId ? <QuizEditor quizId={quizId} /> : <QuizList />)}
       </main>
     </>
   )

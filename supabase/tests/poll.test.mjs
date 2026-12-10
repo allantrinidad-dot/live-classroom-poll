@@ -135,7 +135,7 @@ test('Classroom Poll database on independent PostgreSQL connections', { timeout:
         [quiz, session.join_code]), { code: '23505' })
       await assert.rejects(host.query('update public.answer_choices set is_correct = false where id = $1',
         [first.choice]), { code: '42501' })
-      await assert.rejects(host.query('select public.set_poll_question($1, $2)', [session.id, foreign.id]), { code: '22023' })
+      await assert.rejects(host.query('select public.set_poll_question($1, $2)', [session.id, foreign.id]), { code: '42501' })
       await assert.rejects(other.query('select public.set_poll_question($1, $2)', [session.id, first.id]), { code: '42501' })
     })
 
@@ -214,7 +214,8 @@ test('Classroom Poll database on independent PostgreSQL connections', { timeout:
       assert.equal((await questionView(outsider, session.id)).snapshot, null)
       assert.equal((await student.query('select * from public.sessions')).rowCount, 0)
       await assert.rejects(submit(student, session.id, first.id, first.choice), { code: '55000' })
-      await host.query('select public.set_poll_question($1, $2)', [session.id, first.id])
+      await host.query('select public.begin_poll_session($1)', [session.id])
+      await host.query('select public.advance_poll_question($1, $2)', [session.id, 0])
       const { snapshot } = await questionView(student, session.id)
       assert.equal(snapshot.version, 1)
       assert.deepEqual(snapshot.question, {
@@ -232,7 +233,8 @@ test('Classroom Poll database on independent PostgreSQL connections', { timeout:
       await assert.rejects(student.query('insert into public.votes default values'), { code: '42501' })
       await assert.rejects(student.query('select * from public.participants'), { code: '42501' })
       assert.equal((await join(peer, anotherSession.join_code, 'Student B')).joined.session_id, anotherSession.id)
-      await other.query('select public.set_poll_question($1, $2)', [anotherSession.id, foreign.id])
+      await other.query('select public.begin_poll_session($1)', [anotherSession.id])
+      await other.query('select public.advance_poll_question($1, $2)', [anotherSession.id, 0])
       await admin.query("update public.sessions set created_at = now() - interval '2 hours', expires_at = now() - interval '1 hour' where id = $1",
         [anotherSession.id])
       assert.equal((await join(peer, anotherSession.join_code, 'Student B')).joined, null)
@@ -332,7 +334,7 @@ test('Classroom Poll database on independent PostgreSQL connections', { timeout:
       assert.deepEqual(roster.participants.map(p => p.nickname), ['Same browser', 'Another student'])
       assert(roster.participants.every(p => !('auth_user_id' in p)))
       assert.deepEqual(Object.keys((await studentSnapshot(secondTab, lobby.id)).lobby).sort(),
-        ['expires_at', 'nickname', 'opened_at', 'participant_id', 'status'])
+        ['expires_at', 'nickname', 'opened_at', 'participant_id', 'poll', 'status', 'version'])
       assert.equal((await studentSnapshot(secondTab, lobby.id)).lobby.participant_id, joined.participant_id)
       await assert.rejects(submit(student, lobby.id, first.id, first.choice), { code: '55000' })
 
@@ -362,7 +364,8 @@ test('Classroom Poll database on independent PostgreSQL connections', { timeout:
       const active = await row(host, 'select * from public.start_poll_session($1)', [quiz])
       await Promise.all([join(student, active.join_code, 'First ballot'), join(peer, active.join_code, 'Second ballot')])
       await assert.rejects(submit(student, active.id, first.id, first.choice), { code: '55000' })
-      await host.query('select public.set_poll_question($1, $2)', [active.id, first.id])
+      await host.query('select public.begin_poll_session($1)', [active.id])
+      await host.query('select public.advance_poll_question($1, $2)', [active.id, 0])
       await assert.rejects(submit(student, active.id, first.id, second.choice), { code: '22023' })
       assert.deepEqual((await results(host, active.id)).rows.map(r => r.vote_count), ['0', '0', '0', '0'])
 
@@ -372,7 +375,7 @@ test('Classroom Poll database on independent PostgreSQL connections', { timeout:
       const restored = await open()
       await identity(restored, studentId)
       const { snapshot } = await questionView(restored, active.id)
-      assert.deepEqual(Object.keys(snapshot).sort(), ['expires_at', 'has_voted', 'question', 'status', 'version'])
+      assert.deepEqual(Object.keys(snapshot).sort(), ['expires_at', 'has_voted', 'progress', 'question', 'status', 'version'])
       assert(snapshot.has_voted)
       assert.equal(snapshot.question.id, first.id)
       assert(snapshot.question.choices.every(choice => Object.keys(choice).sort().join() === 'id,label'))
@@ -380,11 +383,73 @@ test('Classroom Poll database on independent PostgreSQL connections', { timeout:
       await assert.rejects(submit(restored, active.id, first.id, first.alternative), { code: '23505' })
       assert.deepEqual((await results(host, active.id)).rows.map(r => r.vote_count), ['1', '1', '0', '0'])
 
-      await host.query('select public.set_poll_question($1, $2)', [active.id, second.id])
+      await host.query('select public.advance_poll_question($1, $2)', [active.id, 1])
       assert.equal((await questionView(restored, active.id)).snapshot.has_voted, false)
       await assert.rejects(submit(restored, active.id, first.id, first.choice), { code: '55000' })
       await host.query('select public.close_poll_session($1)', [active.id])
       assert.equal((await questionView(restored, active.id)).snapshot.question, null)
+    })
+
+    await t.test('live advancement follows saved order, rejects stale hosts, and protects student snapshots', async () => {
+      const ordered = await row(host, "insert into public.quizzes (title) values ('Ordered live fixture') returning id")
+      const opener = await makeQuestion(host, ordered.id, 0, 'Open first')
+      const removed = await makeQuestion(host, ordered.id, 1, 'Remove this')
+      const finale = await makeQuestion(host, ordered.id, 2, 'Open second')
+      await host.query('select public.delete_quiz_question($1, $2)', [ordered.id, removed.id])
+
+      const active = await row(host, 'select * from public.start_poll_session($1)', [ordered.id])
+      const advance = (db, version) => db.query('select public.advance_poll_question($1, $2)', [active.id, version])
+      await assert.rejects(advance(host, 0), { code: '55000' })
+      await assert.rejects(advance(other, 0), { code: '42501' })
+      await join(student, active.join_code, 'Live participant')
+      await assert.rejects(advance(student, 0), { code: '42501' })
+      await host.query('select public.begin_poll_session($1)', [active.id])
+      await advance(host, 0)
+      const firstView = (await row(student, 'select public.get_student_lobby($1) as lobby', [active.id])).lobby
+      assert.deepEqual(firstView.poll.progress, { number: 1, total: 2 })
+      assert.equal(firstView.poll.question.id, opener.id)
+      assert(firstView.poll.question.choices.every(choice => Object.keys(choice).sort().join() === 'id,label'))
+      await submit(student, active.id, opener.id, opener.choice)
+
+      const otherHostTab = await open()
+      await identity(otherHostTab, hostId)
+      const waitForTurn = await seeBlock(admin, otherHostTab, host)
+      await host.query('begin')
+      let competingAdvance
+      try {
+        await advance(host, 1)
+        competingAdvance = advance(otherHostTab, 1).then(() => 'advanced', error => error.code)
+        await waitForTurn()
+        await host.query('commit')
+        assert.equal(await competingAdvance, '40001')
+      } finally {
+        await host.query('rollback')
+        await competingAdvance
+      }
+
+      const nextView = (await questionView(student, active.id)).snapshot
+      assert.deepEqual(nextView.progress, { number: 2, total: 2 })
+      assert.equal(nextView.question.id, finale.id)
+      assert.equal(nextView.has_voted, false)
+      assert.equal(nextView.version, 2)
+      await assert.rejects(submit(student, active.id, opener.id, opener.choice), { code: '55000' })
+      await assert.rejects(advance(host, 2), { code: 'PT409' })
+      assert.equal((await row(host, "select has_function_privilege(current_user, 'public.set_poll_question(uuid, uuid)', 'EXECUTE') as allowed")).allowed, false)
+      assert.equal((await questionView(outsider, active.id)).snapshot, null)
+
+      const topic = 'poll:' + active.id + ':question'
+      await student.query("select set_config('realtime.topic', $1, false)", [topic])
+      await outsider.query("select set_config('realtime.topic', $1, false)", [topic])
+      const events = "select payload from realtime.messages where topic = realtime.topic() order by (payload->>'version')::int"
+      assert.deepEqual((await student.query(events)).rows.map(event => event.payload), [{ version: 1 }, { version: 2 }])
+      assert.equal((await outsider.query(events)).rowCount, 0)
+
+      await host.query('select public.close_poll_session($1)', [active.id])
+      const completed = (await row(student, 'select public.get_student_lobby($1) as lobby', [active.id])).lobby
+      assert.equal(completed.status, 'closed')
+      assert.equal(completed.version, 3)
+      assert.equal(completed.poll.question, null)
+      assert.deepEqual((await results(host, active.id)).rows.map(result => result.vote_count), ['1', '0', '0', '0'])
     })
 
     await t.test('a concurrent close wins over a waiting vote and results remain private and durable', async () => {
@@ -406,7 +471,7 @@ test('Classroom Poll database on independent PostgreSQL connections', { timeout:
       assert.equal((await questionView(student, session.id)).snapshot.question, null)
       assert.equal((await join(peer, session.join_code, 'Already joined')).joined, null)
       await assert.rejects(submit(student, session.id, first.id, first.choice), { code: '55000' })
-      await assert.rejects(host.query('select public.set_poll_question($1, $2)', [session.id, second.id]), { code: '55000' })
+      await assert.rejects(host.query('select public.advance_poll_question($1, $2)', [session.id, 2]), { code: '55000' })
       await admin.query('delete from auth.users where id = $1', [studentId])
       const freshHost = await open()
       await identity(freshHost, hostId)

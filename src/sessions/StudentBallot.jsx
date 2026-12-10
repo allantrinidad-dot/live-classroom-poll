@@ -13,7 +13,7 @@ function VoteReceipt() {
   </div>
 }
 
-export default function StudentBallot({ client, sessionId, poll, reload }) {
+export default function StudentBallot({ client, sessionId, poll, reload, paused }) {
   const { question } = poll
   const [choiceId, setChoiceId] = useState('')
   const [busy, setBusy] = useState(false)
@@ -22,10 +22,12 @@ export default function StudentBallot({ client, sessionId, poll, reload }) {
   const [closed, setClosed] = useState(false)
   const inFlight = useRef(false)
   const firstChoice = useRef(null)
+  const heading = useRef(null)
+  useEffect(() => heading.current?.focus(), [])
 
   async function submit(event) {
     event.preventDefault()
-    if (inFlight.current || submitted || poll.has_voted || closed) return
+    if (inFlight.current || submitted || poll.has_voted || closed || paused) return
     if (!question.choices.some(choice => choice.id === choiceId)) {
       setMessage('Select an answer before submitting.')
       firstChoice.current?.focus()
@@ -54,7 +56,7 @@ export default function StudentBallot({ client, sessionId, poll, reload }) {
           void reload()
           break
         case '22023':
-          setMessage('That answer choice is unavailable. Refresh the question and try again.')
+          setMessage('That answer choice is unavailable. The current question will be checked again.')
           void reload()
           break
         default:
@@ -71,9 +73,9 @@ export default function StudentBallot({ client, sessionId, poll, reload }) {
   if (submitted || poll.has_voted) return <VoteReceipt />
 
   return <>
-    <h1>Cast your vote</h1>
+    <h1 ref={heading} tabIndex={-1}>Cast your vote</h1>
     <form className="student-ballot" noValidate onSubmit={submit} aria-busy={busy}>
-      <fieldset disabled={busy || closed} aria-describedby="vote-instructions">
+      <fieldset disabled={busy || closed || paused} aria-describedby="vote-instructions">
         <legend>{question.prompt}</legend>
         <p id="vote-instructions">Choose one answer and submit it.</p>
         <div className="vote-options">

@@ -1,12 +1,13 @@
 import { useRef, useState } from 'react'
-import { ArrowLeft, Clipboard, Link2, ListChecks, Play, RefreshCw, UsersRound } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Clipboard, Link2, ListChecks, Play, RefreshCw, UsersRound } from 'lucide-react'
 import { dashboardPath } from '../auth/auth.js'
 import { supabase } from '../lib/supabase.js'
 import QuizDialog from '../quizzes/QuizDialog.jsx'
 import { quizPath } from '../quizzes/quizData.js'
 import Skeleton from '../ui/Skeleton.jsx'
-import { beginSession, closeSession, finished, joinPath, openFirstQuestion, sessionError, sessionState } from './sessionData.js'
+import { advanceQuestion, beginSession, closeSession, finished, joinPath, sessionError, sessionState } from './sessionData.js'
 import useLobby from './useLobby.js'
+import QuestionProgress from './QuestionProgress.jsx'
 
 const clockFormat = new Intl.DateTimeFormat(undefined, { timeStyle: 'short' })
 
@@ -55,6 +56,9 @@ export default function HostLobby({ sessionId }) {
   const pendingStart = useRef(false)
   const lobby = view.lobby
   const ended = lobby && finished(lobby)
+  const voting = lobby?.status === 'open' && !ended
+  const hasNext = voting && lobby.progress.number < lobby.progress.total
+  const closeTitle = voting ? 'Finish quiz' : 'Close session'
 
   async function begin(openQuestion = false) {
     if (pendingStart.current) return
@@ -62,11 +66,12 @@ export default function HostLobby({ sessionId }) {
     setStarting(true)
     setMessage('')
     try {
-      if (openQuestion) await openFirstQuestion(sessionId, lobby.quiz_id)
+      if (openQuestion) await advanceQuestion(sessionId, lobby.version)
       else await beginSession(sessionId)
       await view.reload()
     } catch (error) {
-      setMessage(sessionError(error, openQuestion ? 'We couldn’t open the first question. Try again.' : 'We couldn’t start this session. Try again.'))
+      if (error?.code === '40001') await view.reload()
+      setMessage(sessionError(error, openQuestion ? 'We couldn’t open the question. Try again.' : 'We couldn’t start this session. Try again.'))
     } finally {
       pendingStart.current = false
       setStarting(false)
@@ -90,9 +95,13 @@ export default function HostLobby({ sessionId }) {
       {lobby && <>
         <header className="host-hero lobby-hero">
           <div>
-            <span className="session-state" role="status">{lobby.status === 'open' && !ended ? 'Voting open' : sessionState(lobby)}</span>
+            <span className="session-state" role="status">{voting ? 'Voting open' : sessionState(lobby)}</span>
             <h1>Session lobby</h1>
             <p>{lobby.quiz_title}</p>
+            {voting && <div className="host-current-question">
+              <QuestionProgress progress={lobby.progress} />
+              <h2>{lobby.active_prompt}</h2>
+            </div>}
             {!ended && <p>Code expires at <time dateTime={lobby.expires_at}>{clockFormat.format(new Date(lobby.expires_at))}</time>.</p>}
           </div>
           {!ended && <div className="quiz-editor-actions">
@@ -103,8 +112,11 @@ export default function HostLobby({ sessionId }) {
               disabled={starting} onClick={() => begin(true)}>
               <ListChecks size={17} aria-hidden="true" /> {starting ? 'Opening…' : 'Open first question'}
             </button>}
+            {hasNext && <button type="button" className="host-action" disabled={starting} onClick={() => begin(true)}>
+              <ArrowRight size={17} aria-hidden="true" /> {starting ? 'Advancing…' : 'Next question'}
+            </button>}
             <button type="button" className="host-action secondary danger-text" disabled={starting}
-              onClick={() => setClosing(true)}>Close session</button>
+              onClick={() => setClosing(true)}>{closeTitle}</button>
           </div>}
         </header>
         {message && <p className="notice notice-error lobby-notice" role="alert">{message}</p>}
@@ -131,8 +143,8 @@ export default function HostLobby({ sessionId }) {
           </section>
         </div>
       </>}
-      {closing && <QuizDialog title="Close session" action="Close session" danger
-        intro="Students will no longer be able to join. The quiz and session history are saved."
+      {closing && <QuizDialog title={closeTitle} action={closeTitle} danger
+        intro="Joining and voting will end. Recorded votes and session history will be saved."
         failure="We couldn’t close the session. Try again." onClose={() => setClosing(false)}
         onSubmit={async () => {
           try {

@@ -111,9 +111,30 @@
 }
 .vote-submit { display: inline-flex; justify-content: center; align-items: center; gap: .5rem; margin-top: .2rem; }
 .vote-error { margin: .8rem 0 0; }
-.student-lobby-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .7rem 1rem; }
 .vote-receipt h1:focus { outline: none; }
 
 @media (max-width: 360px) {
   .vote-option { padding-inline: .6rem; column-gap: .48rem; }
 }
+
+
+.question-progress { display: grid; gap: .45rem; margin-bottom: 1rem; }
+.question-progress p { margin: 0; color: var(--muted); font-weight: 740; font-size: .86rem; }
+.question-progress progress {
+  display: block;
+  width: min(100%, 23rem);
+  height: .5rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: 99rem;
+  appearance: none;
+  background: var(--surface-muted);
+  accent-color: var(--accent);
+}
+.question-progress progress::-webkit-progress-bar { background: var(--surface-muted); }
+.question-progress progress::-webkit-progress-value { background: var(--accent); border-radius: 99rem; }
+.question-progress progress::-moz-progress-bar { background: var(--accent); border-radius: 99rem; }
+.host-current-question { margin-top: .9rem; }
+.host-current-question h2 { margin: 0 0 .65rem; font-size: 1.15rem; overflow-wrap: anywhere; }
+.live-connection { margin: 0 0 1rem; }
+.student-lobby h1:focus { outline: none; }
