@@ -150,6 +150,10 @@ button { font: inherit; cursor: pointer; }
 .host-hero p:not(.notice) { margin: .45rem 0 0; color: var(--muted); }
 .host-hero .notice { margin-block: .9rem 0; width: fit-content; }
 .host-hero .skeleton-group { max-width: 22rem; }
+@media (max-width: 520px) {
+  .host-history-link { width: 2.75rem; padding-inline: .5rem; }
+  .host-history-link span { display: none; }
+}
 @media (max-width: 370px) {
   .topbar { flex-wrap: wrap; padding-block: .6rem; gap: .5rem; }
   .host-actions { gap: .4rem; }

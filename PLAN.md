@@ -30,7 +30,7 @@ Use the existing private Realtime question topic for ordered transitions and com
 
 ## Step 8 · Live results and history
 
-Use a separate host-only results topic. Broadcast a change notification after accepted votes, then fetch aggregate counts through an owner-checked function and update the chart. Authorized student result views can use a separate release action and their permitted view. Keep completed sessions and results available to the owning host. Use separate browsers to verify updates, disconnection recovery, and student and outsider restrictions.
+Use the private host-only results topic to signal committed votes, and refresh the owner-checked snapshot on a broadcast or reconnection. Include roster and question changes so the response rate and active question stay current. Calculate answer shares from votes for the selected question and its response rate from the session roster. Read completed and expired history from the saved quiz, sessions, participants, and votes. Keep results private to the owning host. Verify independent browser delivery, reconnection, persistence after signing in again, and denial for students and other hosts.
 
 ## Step 9 · Premium UI and testing
 

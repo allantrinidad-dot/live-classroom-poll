@@ -2,9 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { finished } from './sessionData.js'
 
 const questionEvent = ['question', 'question_changed']
-const eventsByAudience = {
-  host: [['roster', 'roster_changed'], ['lobby', 'lobby_changed'], questionEvent],
-  student: [['lobby', 'lobby_changed'], questionEvent],
+const rosterEvent = ['roster', 'roster_changed']
+const lobbyEvent = ['lobby', 'lobby_changed']
+const snapshots = {
+  host: { rpc: 'get_host_lobby', topics: [rosterEvent, lobbyEvent, questionEvent] },
+  student: { rpc: 'get_student_lobby', topics: [lobbyEvent, questionEvent] },
+  results: { rpc: 'get_host_results', topics: [rosterEvent, lobbyEvent, questionEvent, ['results', 'results_changed']] },
 }
 
 export default function useLobby(client, audience, id) {
@@ -19,8 +22,7 @@ export default function useLobby(client, audience, id) {
     let reconnecting = false
     const channels = new Map()
     const ready = new Set()
-    const topics = eventsByAudience[audience]
-    const rpc = audience === 'host' ? 'get_host_lobby' : 'get_student_lobby'
+    const { topics, rpc } = snapshots[audience]
 
     function disconnectNotice() {
       if (!controller.signal.aborted) setView(previous => ({ ...previous, liveError: true }))

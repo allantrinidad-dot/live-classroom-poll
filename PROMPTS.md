@@ -28,6 +28,10 @@ Show the active question to joined anonymous students and save one answer throug
 
 Add ordered host advancement and session completion, and deliver the active question to joined students through the private Supabase topic. Show progress and reset the ballot for every new question. Test stale host tabs, connection interruption, automatic catch-up, and vote history using a real host and separate anonymous student sessions. Run the regressions before marking the task Done.
 
+## Step 8 · Live results and history
+
+Show the owning host live vote totals, answer shares, and response rates. Add question review and a history of completed and expired sessions. Use private Realtime notices and an authorized snapshot to recover from interruptions. Verify concurrent votes, owner-only access, automatic updates, and persisted results across reload and sign-in before marking the card Done.
+
 ## Later milestone template
 
 Move the matching card to In Progress. Implement only the named milestone in PLAN.md. Review the changes, test the affected behavior and permissions, commit, and move the card to Done after verification.

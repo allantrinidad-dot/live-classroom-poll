@@ -1,16 +1,27 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { GraduationCap, LogOut } from 'lucide-react'
+import { GraduationCap, History, LogOut } from 'lucide-react'
 import { supabase } from '../lib/supabase.js'
 import Skeleton from '../ui/Skeleton.jsx'
 import ThemeToggle from '../ui/ThemeToggle.jsx'
 import QuizEditor from '../quizzes/QuizEditor.jsx'
 import QuizList from '../quizzes/QuizList.jsx'
+import { historyPath } from '../results/resultsData.js'
 import '../quizzes/quizzes.css'
 import { dashboardPath, logoutPath, signOut } from './auth.js'
 
 const HostLobby = lazy(() => import('../sessions/HostLobby.jsx'))
 
-export function HostDashboard({ user, quizId, sessionId }) {
+const HostResults = lazy(() => import('../results/HostResults.jsx'))
+const SessionHistory = lazy(() => import('../results/SessionHistory.jsx'))
+
+function HostContent({ quizId, sessionId, resultsId, history }) {
+  if (resultsId) return <HostResults sessionId={resultsId} />
+  if (history) return <SessionHistory />
+  if (sessionId) return <HostLobby sessionId={sessionId} />
+  return quizId ? <QuizEditor quizId={quizId} /> : <QuizList />
+}
+
+export function HostDashboard({ user, quizId, sessionId, resultsId, history }) {
   const [profile, setProfile] = useState({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
 
@@ -55,12 +66,15 @@ export function HostDashboard({ user, quizId, sessionId }) {
           Classroom Poll
         </a>
         <div className="host-actions">
+          {!history && !resultsId && <a className="host-action secondary host-history-link" href={historyPath} aria-label="Session history">
+            <History size={17} aria-hidden="true" /> <span>Session history</span>
+          </a>}
           <ThemeToggle />
           <a className="host-action secondary" href={logoutPath}><LogOut size={17} aria-hidden="true" /> Sign out</a>
         </div>
       </header>
       <main id="main" className="page" tabIndex={-1}>
-        {((!quizId && !sessionId) || profile.status !== 'ready') && <section className="host-hero" aria-labelledby="dashboard-title">
+        {((!quizId && !sessionId && !resultsId && !history) || profile.status !== 'ready') && <section className="host-hero" aria-labelledby="dashboard-title">
           <h1 id="dashboard-title">Host dashboard</h1>
           {profile.status === 'loading' && <Skeleton compact label="Loading host profile…" />}
           {profile.status === 'ready' && <p>Welcome, {profile.name}.</p>}
@@ -74,11 +88,9 @@ export function HostDashboard({ user, quizId, sessionId }) {
             }}>Try again</button>
           </>}
         </section>}
-        {profile.status === 'ready' && (sessionId ? (
-          <Suspense fallback={<Skeleton label="Loading session lobby…" count={2} />}>
-            <HostLobby sessionId={sessionId} />
-          </Suspense>
-        ) : quizId ? <QuizEditor quizId={quizId} /> : <QuizList />)}
+        {profile.status === 'ready' && <Suspense fallback={<Skeleton label="Loading host page…" count={2} />}>
+          <HostContent quizId={quizId} sessionId={sessionId} resultsId={resultsId} history={history} />
+        </Suspense>}
       </main>
     </>
   )

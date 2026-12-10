@@ -452,6 +452,57 @@ test('Classroom Poll database on independent PostgreSQL connections', { timeout:
       assert.deepEqual((await results(host, active.id)).rows.map(result => result.vote_count), ['1', '0', '0', '0'])
     })
 
+    await t.test('private results aggregate votes and completed history is owner-scoped', async () => {
+      const active = await row(host, 'select * from public.start_poll_session($1)', [quiz])
+      const snapshot = async (db, id = active.id) =>
+        (await row(db, 'select public.get_host_results($1) as results', [id])).results
+      const history = (db, ended = null, id = null) => db.query(
+        'select *, ended_at::text as cursor_at from public.list_host_session_history($1, $2)', [ended, id])
+      await Promise.all([join(student, active.join_code, 'First'), join(peer, active.join_code, 'Second')])
+      let view = await snapshot(host)
+      assert.equal(view.participant_count, 2)
+      assert.equal(view.submitted_votes, 0)
+      assert.deepEqual(view.questions.map(q => q.id), [first.id, second.id])
+      assert.deepEqual(view.questions[0].choices.map(choice => choice.votes), [0, 0])
+      for (const denied of [student, other, anonymous]) {
+        await assert.rejects(snapshot(denied), { code: '42501' })
+      }
+      await assert.rejects(history(student), { code: '42501' })
+      await assert.rejects(history(anonymous), { code: '42501' })
+      assert(!((await history(host)).rows.some(entry => entry.id === active.id)))
+
+      await host.query('select public.begin_poll_session($1)', [active.id])
+      await host.query('select public.advance_poll_question($1, 0)', [active.id])
+      await Promise.all([submit(student, active.id, first.id, first.choice),
+        submit(peer, active.id, first.id, first.alternative)])
+      view = await snapshot(host)
+      assert.equal(view.active_question_id, first.id)
+      assert.equal(view.submitted_votes, 2)
+      assert.deepEqual(view.questions[0].choices.map(choice => choice.votes), [1, 1])
+      assert(view.questions[0].choices.every(choice => Object.keys(choice).sort().join() === 'id,label,votes'))
+      assert.equal(view.questions[1].submitted_votes, 0)
+
+      await host.query('select public.close_poll_session($1)', [active.id])
+      const newHostConnection = await open()
+      await identity(newHostConnection, hostId)
+      const saved = await snapshot(newHostConnection)
+      assert.equal(saved.status, 'closed')
+      assert.equal(saved.active_question_id, null)
+      assert.deepEqual(saved.questions, view.questions)
+      const page = (await history(newHostConnection)).rows
+      assert.equal(page[0].id, active.id)
+      assert.equal(page[0].participant_count, '2')
+      assert.equal(page[0].quiz_title, view.quiz_title)
+      assert.equal(page[0].status, 'closed')
+      assert(!((await history(host, page[0].cursor_at, active.id)).rows.some(entry => entry.id === active.id)))
+      assert(!((await history(other)).rows.some(entry => entry.id === active.id)))
+      assert(!page.some(entry => entry.id === anotherSession.id))
+      const expired = await row(host, 'select * from public.start_poll_session($1)', [quiz])
+      await admin.query("update public.sessions set created_at = now() - interval '2 hours', expires_at = now() - interval '1 hour' where id = $1",
+        [expired.id])
+      assert((await history(host)).rows.some(entry => entry.id === expired.id && entry.status === 'expired'))
+    })
+
     await t.test('a concurrent close wins over a waiting vote and results remain private and durable', async () => {
       const waitForClose = await seeBlock(admin, peer, host)
       await host.query('begin')

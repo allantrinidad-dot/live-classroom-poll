@@ -53,7 +53,7 @@ In the Classroom Poll project's **Authentication → URL Configuration**, add th
 
 Open [host sign-up](http://localhost:5191/host/sign-up) with a new address that belongs to the Supabase project team. Open the confirmation link in the same browser and visit the host dashboard. To test recovery, sign out, request a reset link from host sign-in, and use the same browser to set a new password. Sign in with the new password. Supabase’s built-in sender only delivers to eligible team addresses and allows two emails per hour for the project. [Supabase email testing](https://supabase.com/docs/guides/auth/testing-auth-flows)
 
-The Supabase PKCE client, auth forms, session handling, theme, and loading skeleton are adapted from Project 1. Host sessions have their own storage key. Student sign-in uses separate storage. Recovery exchanges clear callback codes from the address bar and keep the dashboard locked until recovery ends. The landing chart uses sample results. Host results and public deployment are later milestones.
+The Supabase PKCE client, auth forms, session handling, theme, and loading skeleton are adapted from Project 1. Host sessions have their own storage key. Student sign-in uses separate storage. Recovery exchanges clear callback codes from the address bar and keep the dashboard locked until recovery ends. The landing chart uses sample results. The host results dashboard uses saved session data. Public deployment is a later milestone.
 
 ### Step 3 verification
 
@@ -99,16 +99,28 @@ Students receive a private Realtime notification and load their current authoriz
 
 A real host and two separate anonymous students used the production preview with hosted Supabase. Both students received questions and completion without refreshing. One student caught up after its WebSocket was interrupted. Chromium layout checks and Axe scans ran on the sampled host and student screens.
 
+## Live results and session history
+
+Apply the [results and history migration](supabase/migrations/20261210000800_results_history.sql) after the live question and transition migrations. Choose **View live results** in a host session lobby. The results page follows the active question by default. Use the **Question** menu to review another question. **Submitted votes** counts votes across the session. **Response rate** divides responses for the selected question by the total number of participants who joined. Each bar shows its answer’s share of votes for that question. A question with zero votes displays zero for every answer.
+
+The owning host receives private Realtime notices for committed votes, joins, and question changes. The chart loads an authorized aggregate snapshot on those events and when Realtime reconnects. During an interruption it keeps the last saved totals visible. Students and other hosts cannot read the results or subscribe to the results topic.
+
+Use **Session history** from the host dashboard to find closed or expired sessions by date, quiz title, and participant count. Open a session to review its saved answers question by question. PostgreSQL retains votes and the frozen quiz content used to calculate the totals.
+
+### Step 8 verification
+
+A hosted production-preview run used a confirmed owner, a separate confirmed host, and two independent anonymous students. It verified zero-vote results, per-vote updates, concurrent voting, reconnect catch-up, private access, and saved history after reloading and signing in again. Chrome layouts passed at 320, 375, 768, and 1440 pixels. Four Axe scans of the results and history in light and dark modes found zero violations.
+
 ## Database verification
 
 `npm run test:db` uses `POLL_TEST_DATABASE_URL` from your shell. Point it at a disposable local PostgreSQL server with an administrator account. The runner creates a new randomly named test database, uses separate client connections, and removes that database on completion. Auth and Realtime interfaces use local SQL test substitutes. Hosted Auth and WebSocket delivery require a separate hosted test.
 
 Local PostgreSQL verification passed for all seven RLS-protected tables, separate host and student identities, duplicate votes from simultaneous connections, a vote that waited for session closure, and a fresh connection reading saved totals. Lint and the production build also passed.
 
-Hosted verification confirmed Auth HTTP 200, email confirmation enabled, and denied unsigned access to all seven tables. A disposable anonymous Auth session was denied host profiles and private results. A rollback-only SQL smoke test exercised owner access, student joins and voting, duplicate rejection, result isolation, and session closure. Realtime rejected a public subscription and an unsigned subscription to a private results topic. Hosted lobby events deliver roster and session-status changes. Live question notices are verified in the app. Host result updates are a later milestone.
+Hosted verification confirmed Auth HTTP 200, email confirmation enabled, and denied unsigned access to all seven tables. A disposable anonymous Auth session was denied host profiles and private results. A rollback-only SQL smoke test exercised owner access, student joins and voting, duplicate rejection, result isolation, and session closure. Realtime rejected a public subscription and an unsigned subscription to a private results topic. Hosted lobby events deliver roster and session-status changes. Live question and results notices use private topics.
 
 The SQL API covers profile registration, owner-only draft changes, session creation and question transitions, nickname joins, voting, and owner-only aggregate results. Join codes expire after eight hours or when the host closes the session. Successful votes remain in session history when an anonymous Auth identity is removed.
 
-The private question topic is `poll:<session-id>:question`. Its broadcasts carry the new session version. Only the owner and active participants can subscribe, and the app reads the authorized snapshot after an event or reconnection. The separate host-only topic `poll:<session-id>:results` is reserved for result updates. The [implementation plan](PLAN.md) describes access checks and reconnection behavior.
+The private question topic is `poll:<session-id>:question`. Its broadcasts carry the new session version. Only the owner and active participants can subscribe, and the app reads the authorized snapshot after an event or reconnection. The separate host-only topic `poll:<session-id>:results` signals committed votes with an empty payload. The [implementation plan](PLAN.md) describes access checks and reconnection behavior.
 
 [Project requirements and schema](AGENTS.md) · [Implementation plan](PLAN.md) · [Task prompts](PROMPTS.md)

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, Clipboard, Link2, ListChecks, Play, RefreshCw, UsersRound } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BarChart3, Clipboard, Link2, ListChecks, Play, RefreshCw, UsersRound } from 'lucide-react'
 import { dashboardPath } from '../auth/auth.js'
 import { supabase } from '../lib/supabase.js'
 import QuizDialog from '../quizzes/QuizDialog.jsx'
@@ -8,6 +8,7 @@ import Skeleton from '../ui/Skeleton.jsx'
 import { advanceQuestion, beginSession, closeSession, finished, joinPath, sessionError, sessionState } from './sessionData.js'
 import useLobby from './useLobby.js'
 import QuestionProgress from './QuestionProgress.jsx'
+import { resultsPath } from '../results/resultsData.js'
 
 const clockFormat = new Intl.DateTimeFormat(undefined, { timeStyle: 'short' })
 
@@ -104,20 +105,23 @@ export default function HostLobby({ sessionId }) {
             </div>}
             {!ended && <p>Code expires at <time dateTime={lobby.expires_at}>{clockFormat.format(new Date(lobby.expires_at))}</time>.</p>}
           </div>
-          {!ended && <div className="quiz-editor-actions">
-            {!lobby.opened_at && <button type="button" className="host-action" disabled={starting} onClick={() => begin()}>
+          <div className="quiz-editor-actions">
+            {!ended && !lobby.opened_at && <button type="button" className="host-action" disabled={starting} onClick={() => begin()}>
               <Play size={17} aria-hidden="true" /> {starting ? 'Starting…' : 'Start session'}
             </button>}
-            {lobby.opened_at && lobby.status === 'lobby' && <button type="button" className="host-action"
+            {!ended && lobby.opened_at && lobby.status === 'lobby' && <button type="button" className="host-action"
               disabled={starting} onClick={() => begin(true)}>
               <ListChecks size={17} aria-hidden="true" /> {starting ? 'Opening…' : 'Open first question'}
             </button>}
             {hasNext && <button type="button" className="host-action" disabled={starting} onClick={() => begin(true)}>
               <ArrowRight size={17} aria-hidden="true" /> {starting ? 'Advancing…' : 'Next question'}
             </button>}
-            <button type="button" className="host-action secondary danger-text" disabled={starting}
-              onClick={() => setClosing(true)}>{closeTitle}</button>
-          </div>}
+            <a className="host-action secondary" href={resultsPath(sessionId)}>
+              <BarChart3 size={17} aria-hidden="true" /> {ended ? 'View saved results' : 'View live results'}
+            </a>
+            {!ended && <button type="button" className="host-action secondary danger-text" disabled={starting}
+              onClick={() => setClosing(true)}>{closeTitle}</button>}
+          </div>
         </header>
         {message && <p className="notice notice-error lobby-notice" role="alert">{message}</p>}
         {view.error && <p className="notice notice-error lobby-notice" role="alert">The latest lobby information couldn’t be loaded.</p>}
