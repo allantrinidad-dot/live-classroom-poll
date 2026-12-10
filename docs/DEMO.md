@@ -10,4 +10,4 @@ Open the [live site](https://allantrinidad-dot.github.io/live-classroom-poll/) a
 | 1:50–2:25 | Advance to the next question in the host lobby. Show the student’s new ballot appearing automatically. Submit an answer and finish the quiz. |
 | 2:25–3:00 | Open **Session history**, reopen the session, and select the earlier question to show its saved totals. Point to the repository and [Project 2 Kanban planning board](https://allantrinidad-dot.github.io/kanban-board/boards/?id=ef9920fc-a57e-436e-b5fb-9bc8b368187a). |
 
-Keep the host lobby and projector view in separate tabs of the same host browser. The results view is private to the signed-in owner.
+Keep the host lobby and projector view in separate tabs of the same host browser. In the projector tab, keep **Follow active question** selected to show each new question automatically. The results view is private to the signed-in owner.

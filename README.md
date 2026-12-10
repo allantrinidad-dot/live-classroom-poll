@@ -4,7 +4,7 @@ A classroom polling app built with React, Vite, and Supabase. Hosts create quizz
 
 [Live website](https://allantrinidad-dot.github.io/live-classroom-poll/) · [GitHub repository](https://github.com/allantrinidad-dot/live-classroom-poll) · [Project 2 Kanban board](https://allantrinidad-dot.github.io/kanban-board/boards/?id=ef9920fc-a57e-436e-b5fb-9bc8b368187a)
 
-[Three-minute demo](docs/DEMO.md) · [Physical two-laptop checklist](docs/TWO-LAPTOP-TEST.md)
+[Three-minute demo](docs/DEMO.md) · [Physical two-laptop checklist](docs/TWO-LAPTOP-TEST.md) · [Final production quality audit](docs/final-audit.md)
 
 ## Run locally
 
