@@ -3,9 +3,12 @@ import { GraduationCap, LogOut } from 'lucide-react'
 import { supabase } from '../lib/supabase.js'
 import Skeleton from '../ui/Skeleton.jsx'
 import ThemeToggle from '../ui/ThemeToggle.jsx'
+import QuizEditor from '../quizzes/QuizEditor.jsx'
+import QuizList from '../quizzes/QuizList.jsx'
+import '../quizzes/quizzes.css'
 import { dashboardPath, logoutPath, signOut } from './auth.js'
 
-export function HostDashboard({ user }) {
+export function HostDashboard({ user, quizId }) {
   const [profile, setProfile] = useState({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
 
@@ -55,7 +58,7 @@ export function HostDashboard({ user }) {
         </div>
       </header>
       <main id="main" className="page" tabIndex={-1}>
-        <section className="host-hero" aria-labelledby="dashboard-title">
+        {(!quizId || profile.status !== 'ready') && <section className="host-hero" aria-labelledby="dashboard-title">
           <h1 id="dashboard-title">Host dashboard</h1>
           {profile.status === 'loading' && <Skeleton compact label="Loading host profile…" />}
           {profile.status === 'ready' && <p>Welcome, {profile.name}.</p>}
@@ -68,7 +71,8 @@ export function HostDashboard({ user }) {
               setAttempt(value => value + 1)
             }}>Try again</button>
           </>}
-        </section>
+        </section>}
+        {profile.status === 'ready' && (quizId ? <QuizEditor quizId={quizId} /> : <QuizList />)}
       </main>
     </>
   )

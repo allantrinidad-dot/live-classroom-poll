@@ -57,10 +57,10 @@ const join = (db, code, nickname) => row(db, 'select public.join_poll_session($1
 const results = (db, session) => db.query('select * from public.get_poll_results($1)', [session])
 
 async function makeQuestion(db, quiz, position, prompt) {
-  const { id } = await row(db, 'insert into public.questions (quiz_id, prompt, position) values ($1, $2, $3) returning id',
-    [quiz, prompt, position])
-  const choice = (await db.query(`insert into public.answer_choices (question_id, label, position, is_correct)
-    values ($1, 'A', 0, true), ($1, 'B', 1, false) returning id`, [id])).rows
+  const { id } = await row(db, 'select public.save_quiz_question($1, $2, $3, $4) as id',
+    [quiz, prompt, ['A', 'B'], 0])
+  const choice = (await db.query('select id from public.answer_choices where question_id = $1 order by position', [id])).rows
+  assert.equal((await row(db, 'select position from public.questions where id = $1', [id])).position, position)
   return { id, choice: choice[0].id, alternative: choice[1].id }
 }
 
@@ -133,10 +133,65 @@ test('Classroom Poll database on independent PostgreSQL connections', { timeout:
       assert.notEqual(session.join_code, anotherSession.join_code)
       await assert.rejects(admin.query('insert into public.sessions (quiz_id, join_code) values ($1, $2)',
         [quiz, session.join_code]), { code: '23505' })
-      assert.equal((await host.query('update public.answer_choices set is_correct = false where id = $1',
-        [first.choice])).rowCount, 0)
+      await assert.rejects(host.query('update public.answer_choices set is_correct = false where id = $1',
+        [first.choice]), { code: '42501' })
       await assert.rejects(host.query('select public.set_poll_question($1, $2)', [session.id, foreign.id]), { code: '22023' })
       await assert.rejects(other.query('select public.set_poll_question($1, $2)', [session.id, first.id]), { code: '42501' })
+    })
+
+    await t.test('quiz authoring validates atomic edits, isolation, ordering, and history-safe copies', async () => {
+      const draft = (await row(host, "insert into public.quizzes (title, description) values ('Draft', 'Notes') returning id")).id
+      const save = (db, quizId, prompt, choices, answer, question = null) => row(db,
+        'select public.save_quiz_question($1, $2, $3, $4, $5) as id', [quizId, prompt, choices, answer, question])
+      const reorder = (db, quizId, previous, next) => db.query('select public.reorder_quiz_questions($1, $2, $3)',
+        [quizId, previous, next])
+      for (const [prompt, labels, answer] of [
+        ['\t ', ['A', 'B'], 0], ['Prompt', ['A'], 0], ['Prompt', ['A', null], 0],
+        ['Prompt', ['A', '  '], 0], ['Prompt', ['A', ' a '], 0],
+        ['Prompt', ['A', 'B', 'C', 'D', 'E', 'F', 'G'], 0],
+        ['Prompt', ['A', 'B'], null], ['Prompt', ['A', 'B'], 2],
+      ]) {
+        await assert.rejects(save(host, draft, prompt, labels, answer), { code: '22023' })
+      }
+      assert.equal((await host.query('select id from public.questions where quiz_id = $1', [draft])).rowCount, 0)
+      await assert.rejects(save(other, draft, 'Private edit', ['A', 'B'], 0), { code: '42501' })
+      await assert.rejects(save(student, draft, 'Private edit', ['A', 'B'], 0), { code: '42501' })
+      await assert.rejects(host.query("insert into public.questions (quiz_id, prompt, position) values ($1, 'Invalid', 0)",
+        [draft]), { code: '42501' })
+      await assert.rejects(save(host, quiz, 'Frozen edit', ['A', 'B'], 0, first.id), { code: '55000' })
+      await assert.rejects(host.query('select public.delete_quiz_question($1, $2)', [quiz, first.id]), { code: '55000' })
+      assert.equal((await host.query("update public.quizzes set title = 'Rewrite history' where id = $1", [quiz])).rowCount, 0)
+      assert.equal((await host.query('delete from public.quizzes where id = $1', [quiz])).rowCount, 0)
+
+      const a = (await save(host, draft, ' Draft A ', [' A ', ' B '], 1)).id
+      const b = (await save(host, draft, 'Draft B', ['One', 'Two', 'Three', 'Four', 'Five', 'Six'], 5)).id
+      await assert.rejects(save(host, draft, 'Wrong question', ['A', 'B'], 0, first.id), { code: 'P0002' })
+      await assert.rejects(save(host, draft, 'Incomplete edit', ['A'], 0, a), { code: '22023' })
+      assert.equal((await row(host, 'select prompt from public.questions where id = $1', [a])).prompt, 'Draft A')
+      await save(host, draft, 'Edited A', ['Yes', 'No'], 0, a)
+      await assert.rejects(reorder(host, draft, [a, b], [b, b]), { code: '22023' })
+      await reorder(host, draft, [a, b], [b, a])
+      await assert.rejects(reorder(host, draft, [a, b], [b, a]), { code: '40001' })
+      await assert.rejects(reorder(other, draft, [b, a], [a, b]), { code: '42501' })
+      const fresh = await open()
+      await identity(fresh, hostId)
+      const persisted = await fresh.query('select id from public.questions where quiz_id = $1 order by position', [draft])
+      assert.deepEqual(persisted.rows.map(r => r.id), [b, a])
+      await assert.rejects(other.query('select public.duplicate_host_quiz($1)', [quiz]), { code: '42501' })
+      const copy = (await row(host, 'select public.duplicate_host_quiz($1) as id', [quiz])).id
+      assert.equal((await row(host, 'select frozen_at from public.quizzes where id = $1', [copy])).frozen_at, null)
+      const contents = (await host.query(`select q.prompt, c.label, c.is_correct
+        from public.questions q join public.answer_choices c on c.question_id = q.id
+        where q.quiz_id = $1 order by q.position, c.position`, [copy])).rows
+      assert.deepEqual(contents.map(r => r.is_correct), [true, false, true, false])
+      assert.equal((await host.query('select id from public.sessions where quiz_id = $1', [copy])).rowCount, 0)
+      assert.equal((await row(host, 'select id from public.sessions where quiz_id = $1', [quiz])).id, session.id)
+      assert.equal((await student.query('select id from public.quizzes where id = $1', [copy])).rowCount, 0)
+      assert.equal((await other.query('select id from public.answer_choices where question_id = $1', [a])).rowCount, 0)
+      await host.query('select public.delete_quiz_question($1, $2)', [draft, b])
+      assert.equal((await host.query('select id from public.questions where id = $1', [b])).rowCount, 0)
+      assert.equal((await host.query('delete from public.quizzes where id = $1', [draft])).rowCount, 1)
+      assert.equal((await host.query('delete from public.quizzes where id = $1', [copy])).rowCount, 1)
     })
 
     await t.test('nickname-only joins bind to Auth and reveal only the open question', async () => {

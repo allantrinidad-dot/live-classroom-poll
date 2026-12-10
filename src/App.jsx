@@ -6,6 +6,7 @@ import { HostDashboard, HostSignOut } from './auth/HostAccount.jsx'
 import useAuthSession from './auth/useAuthSession.js'
 import { confirmPath, dashboardPath, forgotPath, loginPath, logoutPath, recoveryFor, recoveryPath, signupPath } from './auth/auth.js'
 import Skeleton from './ui/Skeleton.jsx'
+import { quizIdFromPath } from './quizzes/quizData.js'
 
 const protectedPaths = new Set(['/host', dashboardPath, logoutPath])
 const publicForms = new Map([[loginPath, 'login'], [signupPath, 'signup'], [forgotPath, 'forgot']])
@@ -24,6 +25,7 @@ function signInNotice(status) {
 function HostRoutes({ path }) {
   const auth = useAuthSession()
   const mode = publicForms.get(path)
+  const quizId = quizIdFromPath(path)
   const dashboard = path === '/host' || path === dashboardPath
   let content
 
@@ -41,8 +43,8 @@ function HostRoutes({ path }) {
       <button className="primary-button" type="button" onClick={auth.retry}>Try again</button></div>
   } else if (auth.status === 'verified' && recoveryFor(auth.user.id)) {
     content = <Redirect to={recoveryPath} />
-  } else if (auth.status === 'verified' && dashboard) {
-    return <HostDashboard key={auth.user.id} user={auth.user} />
+  } else if (auth.status === 'verified' && (dashboard || quizId)) {
+    return <HostDashboard key={auth.user.id} user={auth.user} quizId={quizId} />
   } else if (auth.status === 'verified' && path === logoutPath) {
     content = <HostSignOut />
   } else if (auth.status === 'verified') {
@@ -60,7 +62,7 @@ function HostRoutes({ path }) {
 export default function App() {
   const path = window.location.pathname.replace(/\/+$/, '') || '/'
   if (path === '/') return <Landing />
-  if (protectedPaths.has(path) || publicForms.has(path) || path === confirmPath || path === recoveryPath) {
+  if (protectedPaths.has(path) || quizIdFromPath(path) || publicForms.has(path) || path === confirmPath || path === recoveryPath) {
     return <HostRoutes path={path} />
   }
   return <AuthLayout><div className="auth-card"><h1>Page unavailable</h1>

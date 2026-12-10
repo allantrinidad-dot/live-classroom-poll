@@ -53,11 +53,23 @@ In the Classroom Poll project's **Authentication → URL Configuration**, add th
 
 Open [host sign-up](http://localhost:5191/host/sign-up) with a new address that belongs to the Supabase project team. Open the confirmation link in the same browser and visit the host dashboard. To test recovery, sign out, request a reset link from host sign-in, and use the same browser to set a new password. Sign in with the new password. Supabase’s built-in sender only delivers to eligible team addresses and allows two emails per hour for the project. [Supabase email testing](https://supabase.com/docs/guides/auth/testing-auth-flows)
 
-The Supabase PKCE client, auth forms, session handling, theme, and loading skeleton are adapted from Project 1. Host sessions have their own storage key. Future student sign-in uses separate storage. Recovery exchanges clear callback codes from the address bar and keep the dashboard locked until recovery ends. The landing chart uses sample results. Quiz and voting screens, Realtime subscribers, and public deployment are later milestones.
+The Supabase PKCE client, auth forms, session handling, theme, and loading skeleton are adapted from Project 1. Host sessions have their own storage key. Future student sign-in uses separate storage. Recovery exchanges clear callback codes from the address bar and keep the dashboard locked until recovery ends. The landing chart uses sample results. Student voting screens, Realtime subscribers, and public deployment are later milestones.
 
 ### Step 3 verification
 
 The project owner confirmed receipt of the real confirmation and recovery emails and completed both links in the local app. Browser regressions used simulated host Auth responses to verify password validation, sign-in, session refresh, logout, callback errors, and recovery across tabs. A real anonymous identity was denied protected host routes and host profile creation. Hosted checks confirmed that anonymous sign-in and email confirmation are enabled and public Realtime channels are disabled. Chrome layouts passed at 1440, 768, and 375 pixels. Axe found zero violations across nine sampled views.
+
+## Create and manage quizzes
+
+Apply the [quiz authoring migration](supabase/migrations/20261210000400_quiz_authoring.sql) after the Step 2 migrations. A verified host can create a quiz from **Your quizzes**, then open it to change its title and description or edit its questions. A complete question has two to six distinct nonempty choices and one correct answer. The preview shows the question and choices as students will see them. The arrow buttons move a question up or down and save its position in Supabase.
+
+Duplicating a quiz creates a separate editable draft with its questions, correct answers, and order. Quiz and question deletion require confirmation. A quiz with session history stays locked for editing and deletion. Its sessions and results stay with the original quiz. Duplicating an older quiz requires valid questions.
+
+Supabase authorizes draft writes using verified host ownership. Question creation and edits save the question and all choices in one transaction. A separate host cannot see or edit the quiz, and an anonymous student cannot read quiz content or answer keys. Stale reordering shows an error and offers a reload.
+
+### Step 4 verification
+
+Two separate confirmed Supabase hosts exercised quiz creation, updates, copying, deletion, and saved question order. A hosted anonymous student was denied private quiz and answer access. Browser tests verified recovery from a simulated save failure and responsive layouts at desktop, tablet, and mobile widths. Axe reported zero violations on the sampled dashboard, editor, question form, and preview. Isolated PostgreSQL tests verified that locked quizzes retain their original sessions and that copies are independent drafts.
 
 ## Database verification
 

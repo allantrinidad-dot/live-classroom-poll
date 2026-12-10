@@ -17,7 +17,7 @@ Build this app in its own React, Vite, and Supabase Free project. Track work on 
 | Entity | Fields and constraints |
 | --- | --- |
 | `host_profiles` | `id` primary key referencing `auth.users.id`, `display_name`. Host access requires a verified non-anonymous account. |
-| `quizzes` | `id`, `host_id` referencing the host profile, `title`, `created_at`, `updated_at`, `frozen_at`. |
+| `quizzes` | `id`, `host_id` referencing the host profile, `title`, `description`, `created_at`, `updated_at`, `frozen_at`. |
 | `questions` | `id`, `quiz_id`, `prompt`, `position`. Positions are unique within each quiz. |
 | `answer_choices` | `id`, `question_id`, `label`, `position`, `is_correct`. Positions are unique within a question. Keep correctness private until an authorized reveal. |
 | `sessions` | `id`, `quiz_id`, `join_code`, `status`, `active_question_id`, `state_version`, `created_at`, `opened_at`, `expires_at`, `closed_at`. Six-character codes are unique across unclosed sessions. The active question must come from the session quiz. |

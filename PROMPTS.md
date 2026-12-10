@@ -12,6 +12,10 @@ Build and verify the schema in a dedicated Supabase Free project. Enforce verifi
 
 Adapt Project 1’s auth forms and PKCE flow for the separate Classroom Poll project. Add protected host routes, verification and recovery callbacks, persistent sessions, and sign-out. Keep anonymous identities out of host routes. Verify actual confirmation and recovery email with an eligible team mailbox, recheck the hosted access settings, and run database, browser, accessibility, lint, and build checks before marking the task Done.
 
+## Step 4 · Quiz creation and management
+
+Add a protected quiz dashboard and editor for titles, descriptions, ordered multiple-choice questions, correct answers, and a student-style preview. Save whole questions atomically. Support duplicate drafts and confirmed deletion. Keep quizzes with session history locked. Verify hosted isolation using two real hosts and an anonymous student, then run database, accessibility, lint, and build checks before marking the task Done.
+
 ## Later milestone template
 
 Move the matching card to In Progress. Implement only the named milestone in PLAN.md. Review the changes, test the affected behavior and permissions, commit, and move the card to Done after verification.

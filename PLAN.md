@@ -14,7 +14,7 @@ Use Supabase Auth with PKCE for host sign-up, sign-in, email confirmation, recov
 
 ## Step 4 · Quiz creation
 
-Let the owning host create quizzes and order questions and choices. Validate required fields and answer counts. Preserve the meaning of saved sessions by freezing quiz content once used, with a copy-to-draft workflow for edits.
+Hosts create and manage quizzes from their protected dashboard. Draft metadata and question previews are available in the editor. Atomic authoring functions validate two to six distinct choices and exactly one correct answer, enforce position updates, and reject stale ordering. Freeze quizzes that have session history. Duplicate usable quiz content into an independent draft without copying sessions or votes.
 
 ## Step 5 · Session and join codes
 
