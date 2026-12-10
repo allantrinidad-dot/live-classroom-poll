@@ -1,6 +1,10 @@
 # Live Classroom Poll and Quiz
 
-A separate classroom polling app built with React, Vite, and Supabase. The local preview includes a responsive landing page, an illustrative results chart, saved light and dark themes, and host authentication.
+A classroom polling app built with React, Vite, and Supabase. Hosts create quizzes, share a six-character join code, advance questions live, project results, and reopen completed sessions. Students join with a nickname and vote from their own browser.
+
+[Live website](https://allantrinidad-dot.github.io/live-classroom-poll/) · [GitHub repository](https://github.com/allantrinidad-dot/live-classroom-poll) · [Project 2 Kanban board](https://allantrinidad-dot.github.io/kanban-board/boards/?id=ef9920fc-a57e-436e-b5fb-9bc8b368187a)
+
+[Three-minute demo](docs/DEMO.md) · [Physical two-laptop checklist](docs/TWO-LAPTOP-TEST.md)
 
 ## Run locally
 
@@ -36,6 +40,31 @@ Dependency installation, lint, and production build passed. Local development an
 
 Vite includes all `VITE_` variables in browser code. Enter only the Project 2 URL and publishable key. Keep secret keys, service-role keys, and database credentials outside frontend configuration. Git ignores `.env.local`.
 
+## Database schema
+
+| Table | Purpose |
+| --- | --- |
+| `host_profiles` | Display name linked to a verified Supabase Auth identity |
+| `quizzes` | Host-owned quiz title, description, and edit lock |
+| `questions` | Quiz prompt and position |
+| `answer_choices` | Choice label, position, and private correctness flag |
+| `sessions` | Quiz, join code, active question, state version, and opening, expiry, and closing timestamps |
+| `participants` | Session membership, nickname, and anonymous Auth identity |
+| `votes` | Saved choice per participant and question, enforced by a unique constraint |
+
+All seven tables use Row Level Security. Private Realtime topics send committed change notifications. Clients read the data their current identity is authorized to access. See the [full schema and requirements](AGENTS.md).
+
+## GitHub Pages and production email
+
+Push to `main` to run lint, the PostgreSQL regressions, and the Pages build, then deploy with GitHub Actions. Configure the Pages publishing source as **GitHub Actions**. Set repository variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` using the Classroom Poll project's public connection settings. `npm run build:pages` builds the project-site base path and emits static entry points for direct links and refreshes. Quiz, lobby, and results links use an ID in the query string.
+
+In the Classroom Poll project's **Authentication → URL Configuration**, use `https://allantrinidad-dot.github.io/live-classroom-poll/` as the **Site URL** and allow these exact redirects alongside the local URLs below.
+
+- `https://allantrinidad-dot.github.io/live-classroom-poll/auth/confirm/`
+- `https://allantrinidad-dot.github.io/live-classroom-poll/auth/recover/`
+
+Supabase's built-in mailer is limited to eligible project-team addresses. For wider delivery, an authorized domain owner can connect a free transactional sender such as [Brevo with custom SMTP](https://developers.brevo.com/docs/supabase-smtp-integration). Verify the sender domain, disable link tracking for Auth messages, and enter SMTP credentials directly in Supabase's dashboard. Keep email confirmation enabled. [Supabase SMTP setup](https://supabase.com/docs/guides/auth/auth-smtp)
+
 ## Host authentication
 
 The host routes are `/host/sign-up`, `/host/sign-in`, `/host/forgot-password`, `/host/dashboard`, and `/host/sign-out`. The first verified visit to the dashboard saves the host profile through the owner-checked database function. The app checks the Supabase user before rendering the dashboard. Anonymous identities cannot use host routes or write host profiles.
@@ -53,7 +82,7 @@ In the Classroom Poll project's **Authentication → URL Configuration**, add th
 
 Open [host sign-up](http://localhost:5191/host/sign-up) with a new address that belongs to the Supabase project team. Open the confirmation link in the same browser and visit the host dashboard. To test recovery, sign out, request a reset link from host sign-in, and use the same browser to set a new password. Sign in with the new password. Supabase’s built-in sender only delivers to eligible team addresses and allows two emails per hour for the project. [Supabase email testing](https://supabase.com/docs/guides/auth/testing-auth-flows)
 
-The Supabase PKCE client, auth forms, session handling, theme, and loading skeleton are adapted from Project 1. Host sessions have their own storage key. Student sign-in uses separate storage. Recovery exchanges clear callback codes from the address bar and keep the dashboard locked until recovery ends. The landing chart uses sample results. The host results dashboard uses saved session data. Public deployment is a later milestone.
+The Supabase PKCE client, auth forms, session handling, theme, and loading skeleton are adapted from Project 1. Host sessions have their own storage key. Student sign-in uses separate storage. Recovery exchanges clear callback codes from the address bar and keep the dashboard locked until recovery ends. The landing chart uses sample results. The host results dashboard uses saved session data.
 
 ### Step 3 verification
 
@@ -77,7 +106,7 @@ Apply the [session lobby migration](supabase/migrations/20261210000500_session_l
 
 Students open `/join` or the invitation link and enter the code and a nickname. Supabase uses an anonymous browser identity and keeps it separate from the host login. Refreshing the student lobby restores the nickname and membership. A fresh browser profile creates a separate student identity. The code is usable for up to eight hours and only while the session remains open for joining.
 
-Roster and lobby status updates use private Realtime topics. The host receives roster changes, and joined students receive session status changes. Notifications contain no nicknames, quiz content, or answer keys. When the connection is unavailable, use the refresh control in the lobby. An invitation generated on localhost works with the running local app. Testing on another device needs a shared app address.
+Roster and lobby status updates use private Realtime topics. The host receives roster changes, and joined students receive session status changes. Notifications contain no nicknames, quiz content, or answer keys. When the connection is unavailable, use the refresh control in the lobby. Use the public site to generate a student invitation that works on another device.
 
 ## Student voting
 
@@ -131,7 +160,7 @@ The landing page loads independently of Supabase and the host and student worksp
 
 Browser verification uses a local production preview connected to hosted Supabase. Real confirmed hosts and independent anonymous students cover live questions and results, concurrent voting, reconnection, private access, and history after reload and sign-in. Chrome, Firefox, and Playwright WebKit cover the hosted workflow. Native Safari covers landing navigation and student form validation. Checks include keyboard controls, saved color modes, reduced motion, and responsive layouts.
 
-The hosted Auth settings were checked again. Local browser tests simulate email callback responses. The most recent live email delivery check was in Step 3. Production hosting and a physical projector check remain for final verification.
+The hosted Auth settings were checked again. Local browser tests simulate email callback responses. The most recent live email delivery check was in Step 3. See the production verification and physical checklist below for separate results.
 
 ## Database verification
 
@@ -146,3 +175,7 @@ The SQL API covers profile registration, owner-only draft changes, session creat
 The private question topic is `poll:<session-id>:question`. Its broadcasts carry the new session version. Only the owner and active participants can subscribe, and the app reads the authorized snapshot after an event or reconnection. The separate host-only topic `poll:<session-id>:results` signals committed votes with an empty payload. The [implementation plan](PLAN.md) describes access checks and reconnection behavior.
 
 [Project requirements and schema](AGENTS.md) · [Implementation plan](PLAN.md) · [Task prompts](PROMPTS.md)
+
+## Codex development notes
+
+Codex implemented the React interface, reused the Project 1 authentication foundation in this separate project, wrote the SQL migrations and regression tests, integrated private Realtime, refined the responsive interfaces, and prepared the Pages workflow and verification guides. The project owner controls Supabase and eligible inbox access. Physical classroom results are recorded only after the owner completes the checklist.

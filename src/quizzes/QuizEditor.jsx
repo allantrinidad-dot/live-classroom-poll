@@ -7,6 +7,7 @@ import QuizDialog, { QuizDetailsFields, readQuizDetails } from './QuizDialog.jsx
 import { QuizStatus } from './QuizList.jsx'
 import QuizSessions from '../sessions/QuizSessions.jsx'
 import { deleteQuestion, deleteQuiz, duplicateQuiz, loadQuiz, quizError, quizPath, reorderQuestions, saveQuestion, saveQuiz } from './quizData.js'
+import { sitePath } from '../routes.js'
 
 function QuestionPreview({ question, onClose }) {
   return <QuizDialog title="Question preview" onClose={onClose}>
@@ -108,7 +109,7 @@ export default function QuizEditor({ quizId }) {
   return (
     <>
       <nav className="quiz-back" aria-label="Quiz navigation">
-        <a href={dashboardPath}><ArrowLeft size={17} aria-hidden="true" /> All quizzes</a>
+        <a href={sitePath(dashboardPath)}><ArrowLeft size={17} aria-hidden="true" /> All quizzes</a>
       </nav>
       {feedback && <div className={'quiz-feedback notice' + (feedback.error ? ' notice-error' : '')}>
         <span role={feedback.error ? 'alert' : 'status'}>{feedback.message}</span>
@@ -180,14 +181,14 @@ export default function QuizEditor({ quizId }) {
         intro={'Permanently delete “' + quiz.title + '” and all of its questions?'} action="Delete quiz" danger onClose={close}
         failure="We couldn’t delete the quiz. Try again." onSubmit={async () => {
           await deleteQuiz(quiz.id)
-          window.location.replace(dashboardPath)
+          window.location.replace(sitePath(dashboardPath))
         }} />}
       {dialog?.kind === 'duplicate' && <QuizDialog title="Duplicate quiz"
         intro="The copy will include quiz details, questions, and correct answers. It will start as a new draft." action="Duplicate quiz"
         onClose={close} failure="We couldn’t duplicate the quiz. Check that each question has two to six choices and one correct answer."
         onSubmit={async () => {
           const id = await duplicateQuiz(quiz.id)
-          window.location.assign(quizPath(id))
+          window.location.assign(sitePath(quizPath(id)))
         }} />}
     </>
   )

@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import Skeleton from '../ui/Skeleton.jsx'
 import AuthForm from './AuthForm.jsx'
 import { confirmPath, dashboardPath, exchangeEmailLink, forgotPath, loginPath, recoveryFor, recoveryPath, signOut, signupPath } from './auth.js'
+import { sitePath } from '../routes.js'
 
 export function Redirect({ to }) {
   const target = useRef(null)
   useEffect(() => {
     if (target.current === to) return
     target.current = to
-    window.location.replace(to)
+    window.location.replace(sitePath(to))
   }, [to])
 
   return <Skeleton label="Redirecting…" />
@@ -35,7 +36,7 @@ export default function EmailCallback({ path, auth }) {
     if (passwordUpdated) setUpdated(true)
     try {
       await signOut(passwordUpdated ? 'global' : 'local')
-      window.location.replace(passwordUpdated ? loginPath + '?password=updated' : forgotPath)
+      window.location.replace(sitePath(passwordUpdated ? loginPath + '?password=updated' : forgotPath))
     } catch {
       setMessage('We couldn’t sign you out. Try again.')
       setBusy(false)
@@ -83,10 +84,10 @@ export default function EmailCallback({ path, auth }) {
         ? <button className="primary-button" type="button" disabled={busy} onClick={() => endRecovery(false)}>
           {busy ? 'Signing out…' : 'Sign out and request a reset link'}
         </button>
-        : <a className="primary-button" href={path === recoveryPath ? forgotPath : signupPath}>
+        : <a className="primary-button" href={sitePath(path === recoveryPath ? forgotPath : signupPath)}>
           {path === recoveryPath ? 'Request a reset link' : 'Back to sign up'}
         </a>}
-      <div className="auth-footer"><a href={loginPath}>Back to sign in</a></div>
+      <div className="auth-footer"><a href={sitePath(loginPath)}>Back to sign in</a></div>
     </div>
   )
 }

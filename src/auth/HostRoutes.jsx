@@ -4,7 +4,7 @@ import EmailCallback, { Redirect } from './EmailCallback.jsx'
 import { HostDashboard, HostSignOut } from './HostAccount.jsx'
 import useAuthSession from './useAuthSession.js'
 import { confirmPath, dashboardPath, forgotPath, loginPath, logoutPath, recoveryFor, recoveryPath, signupPath } from './auth.js'
-import { historyPath } from '../routes.js'
+import { historyPath, sitePath } from '../routes.js'
 import Skeleton from '../ui/Skeleton.jsx'
 
 const publicForms = new Map([[loginPath, 'login'], [signupPath, 'signup'], [forgotPath, 'forgot']])
@@ -30,7 +30,7 @@ export default function HostRoutes({ path, quizId, sessionId, resultsId }) {
   if (auth.status === 'unconfigured') {
     content = <div className="auth-card"><h1>Host sign-in is unavailable</h1>
       <p className="intro">Configure the Classroom Poll Supabase connection to continue.</p>
-      <a href="/">Back to Classroom Poll</a></div>
+      <a href={sitePath('/')}>Back to Classroom Poll</a></div>
   } else if (path === confirmPath || path === recoveryPath) {
     content = <EmailCallback path={path} auth={auth} />
   } else if (auth.status === 'loading') {

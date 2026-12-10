@@ -3,8 +3,8 @@ import Landing from './Landing.jsx'
 import AuthLayout from './auth/AuthLayout.jsx'
 import Skeleton from './ui/Skeleton.jsx'
 import {
-  confirmPath, dashboardPath, forgotPath, historyPath, joinPath, lobbyIdFromPath,
-  loginPath, logoutPath, quizIdFromPath, recoveryPath, resultsIdFromPath, signupPath,
+  appPath, confirmPath, dashboardPath, forgotPath, historyPath, joinPath, lobbyIdFromPath,
+  loginPath, logoutPath, quizIdFromPath, recoveryPath, resultsIdFromPath, signupPath, sitePath,
 } from './routes.js'
 
 const HostRoutes = lazy(() => import('./auth/HostRoutes.jsx'))
@@ -15,7 +15,7 @@ const protectedPaths = new Set(['/host', dashboardPath, historyPath, logoutPath]
 const authPaths = new Set([loginPath, signupPath, forgotPath, confirmPath, recoveryPath])
 
 export default function App() {
-  const path = window.location.pathname.replace(/\/+$/, '') || '/'
+  const path = appPath()
   if (path === '/') return <Landing />
   const studentId = lobbyIdFromPath(path, 'student')
   if (path === joinPath || studentId) {
@@ -33,6 +33,6 @@ export default function App() {
     </Suspense>
   }
   return <AuthLayout><div className="auth-card"><h1>Page unavailable</h1>
-    <p className="intro">Check the address or return to Classroom Poll.</p><a href="/">Back to Classroom Poll</a>
+    <p className="intro">Check the address or return to Classroom Poll.</p><a href={sitePath('/')}>Back to Classroom Poll</a>
   </div></AuthLayout>
 }

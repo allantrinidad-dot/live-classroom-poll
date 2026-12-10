@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { authErrorMessage, confirmPath, forgotPath, loginPath, recoveryPath, signupPath } from './auth.js'
+import { sitePath } from '../routes.js'
 
 const screens = {
   signup: { title: 'Create a host account', intro: 'Confirm your email to finish signing up.', action: 'Create account', pending: 'Creating account…' },
@@ -115,7 +116,7 @@ export default function AuthForm({ mode, initialNotice = '', onRecoveryComplete,
           password,
           options: {
             data: { display_name: name },
-            emailRedirectTo: new URL(confirmPath, window.location.origin).href,
+            emailRedirectTo: new URL(sitePath(confirmPath), window.location.origin).href,
           },
         })
         if (error) throw error
@@ -128,7 +129,7 @@ export default function AuthForm({ mode, initialNotice = '', onRecoveryComplete,
         if (error) throw error
       } else if (mode === 'forgot') {
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: new URL(recoveryPath, window.location.origin).href,
+          redirectTo: new URL(sitePath(recoveryPath), window.location.origin).href,
         })
         if (error && error.code !== 'email_address_not_authorized' && error.code !== 'user_not_found') throw error
         setNotice('If an account exists for this email, look for a reset link and open it in this browser.')
@@ -170,14 +171,14 @@ export default function AuthForm({ mode, initialNotice = '', onRecoveryComplete,
             />
           )}
           {mode === 'reset' && <PasswordField id="confirmation" label="Confirm new password" autoComplete="new-password" error={errors.confirmation} />}
-          {mode === 'login' && <a className="forgot-link" href={forgotPath}>Forgot password?</a>}
+          {mode === 'login' && <a className="forgot-link" href={sitePath(forgotPath)}>Forgot password?</a>}
           <button className="primary-button" type="submit">{busy ? screen.pending : screen.action}</button>
         </fieldset>
       </form>
       <div className="auth-footer">
-        {mode === 'signup' && <>Already have an account? <a href={loginPath}>Sign in</a></>}
-        {mode === 'login' && <>New here? <a href={signupPath}>Create an account</a></>}
-        {mode === 'forgot' && <a href={loginPath}>Back to sign in</a>}
+        {mode === 'signup' && <>Already have an account? <a href={sitePath(loginPath)}>Sign in</a></>}
+        {mode === 'login' && <>New here? <a href={sitePath(signupPath)}>Create an account</a></>}
+        {mode === 'forgot' && <a href={sitePath(loginPath)}>Back to sign in</a>}
         {mode === 'reset' && <button className="text-button" type="button" disabled={busy} onClick={onRecoveryCancel}>Cancel and sign out</button>}
       </div>
     </div>

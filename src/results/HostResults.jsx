@@ -6,6 +6,7 @@ import useLobby from '../sessions/useLobby.js'
 import Skeleton from '../ui/Skeleton.jsx'
 import { percent, sessionDate, wholeNumber } from './resultsData.js'
 import './results.css'
+import { sitePath } from '../routes.js'
 
 function Metric({ icon: Icon, label, value, detail }) {
   return <div className="result-metric">
@@ -68,7 +69,7 @@ export default function HostResults({ sessionId }) {
 
   return <div className={'results-page' + (presenting ? ' presentation-view' : '')}>
     <div className="results-nav">
-      {!presenting && <a className="host-action secondary" href={hostLobbyPath(sessionId)}><ArrowLeft size={16} aria-hidden="true" /> Session lobby</a>}
+      {!presenting && <a className="host-action secondary" href={sitePath(hostLobbyPath(sessionId))}><ArrowLeft size={16} aria-hidden="true" /> Session lobby</a>}
       {report && <button ref={presentationButton} className="host-action secondary presentation-toggle" type="button"
         onClick={() => setPresenting(current => !current)}>
         {presenting ? <><Minimize2 size={18} aria-hidden="true" /> Exit presentation</> : <><Maximize2 size={18} aria-hidden="true" /> Present results</>}

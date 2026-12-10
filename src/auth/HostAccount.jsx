@@ -9,6 +9,7 @@ import QuizList from '../quizzes/QuizList.jsx'
 import { historyPath } from '../results/resultsData.js'
 import '../quizzes/quizzes.css'
 import { dashboardPath, logoutPath, signOut } from './auth.js'
+import { sitePath } from '../routes.js'
 
 const HostLobby = lazy(() => import('../sessions/HostLobby.jsx'))
 
@@ -65,15 +66,15 @@ export function HostDashboard({ user, quizId, sessionId, resultsId, history }) {
         <Brand />
         <div className="host-actions">
           <nav className="workspace-nav" aria-label="Host workspace">
-            <a href={dashboardPath} aria-current={!history && !quizId && !sessionId && !resultsId ? 'page' : undefined}>
+            <a href={sitePath(dashboardPath)} aria-current={!history && !quizId && !sessionId && !resultsId ? 'page' : undefined}>
               <LayoutGrid size={17} aria-hidden="true" /> Quizzes
             </a>
-            <a href={historyPath} aria-current={history ? 'page' : undefined}>
+            <a href={sitePath(historyPath)} aria-current={history ? 'page' : undefined}>
               <History size={17} aria-hidden="true" /> Session history
             </a>
           </nav>
           <ThemeToggle />
-          <a className="host-action secondary host-logout" aria-label="Sign out" href={logoutPath}>
+          <a className="host-action secondary host-logout" aria-label="Sign out" href={sitePath(logoutPath)}>
             <LogOut size={17} aria-hidden="true" /> <span>Sign out</span>
           </a>
         </div>
@@ -125,6 +126,6 @@ export function HostSignOut() {
     <p className="intro">End your host session in this browser.</p>
     {error && <p className="notice notice-error" role="alert">{error}</p>}
     <button className="primary-button" type="button" onClick={submit} disabled={busy}>{busy ? 'Signing out…' : 'Sign out'}</button>
-    <div className="auth-footer"><a href={dashboardPath}>Back to dashboard</a></div>
+    <div className="auth-footer"><a href={sitePath(dashboardPath)}>Back to dashboard</a></div>
   </div>
 }

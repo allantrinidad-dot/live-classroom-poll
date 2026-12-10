@@ -3,6 +3,7 @@ import { ArrowUpRight, BookOpen, Plus } from 'lucide-react'
 import Skeleton from '../ui/Skeleton.jsx'
 import QuizDialog, { QuizDetailsFields, readQuizDetails } from './QuizDialog.jsx'
 import { listQuizzes, quizPath, saveQuiz } from './quizData.js'
+import { sitePath } from '../routes.js'
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
 
@@ -44,7 +45,7 @@ export default function QuizList() {
         <ul className="quiz-grid" role="list">
           {state.quizzes.map(quiz => (
             <li key={quiz.id}>
-              <a href={quizPath(quiz.id)} className="quiz-card">
+              <a href={sitePath(quizPath(quiz.id))} className="quiz-card">
                 <div className="quiz-card-top">
                   <span className="quiz-card-icon"><BookOpen size={21} aria-hidden="true" /></span>
                   <QuizStatus frozen={quiz.frozen_at} />
@@ -66,7 +67,7 @@ export default function QuizList() {
       {creating && <QuizDialog title="Create quiz" action="Create quiz" failure="We couldn’t create the quiz. Try again."
         onClose={() => setCreating(false)} onSubmit={async form => {
           const quiz = await saveQuiz(null, readQuizDetails(form))
-          window.location.assign(quizPath(quiz.id))
+          window.location.assign(sitePath(quizPath(quiz.id)))
         }}><QuizDetailsFields /></QuizDialog>}
     </section>
   )

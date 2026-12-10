@@ -8,6 +8,7 @@ import useLobby from './useLobby.js'
 import StudentBallot from './StudentBallot.jsx'
 import QuestionProgress from './QuestionProgress.jsx'
 import './sessions.css'
+import { sitePath } from '../routes.js'
 
 export function StudentJoin() {
   const initialCode = new URLSearchParams(window.location.search).get('code')?.trim().toUpperCase()
@@ -41,7 +42,7 @@ export function StudentJoin() {
     setError('')
     try {
       const membership = await joinSession(sessionCode, nickname)
-      if (membership) window.location.replace(studentLobbyPath(membership.session_id))
+      if (membership) window.location.replace(sitePath(studentLobbyPath(membership.session_id)))
       else setError('Couldn’t join with that code. Check it with your host and try again in a moment.')
     } catch (failure) {
       setError(failure?.code === 'over_request_rate_limit'
@@ -90,7 +91,7 @@ function StudentLobbyContent({ client, sessionId }) {
     <h1>{view.lobby?.status === 'closed' && view.lobby.version > 1 ? 'Quiz complete'
       : view.lobby ? 'Session closed' : 'Session unavailable'}</h1>
     <p className="intro" role="status">{view.lobby ? 'This classroom session has ended.' : 'Use the code from your host to join from this browser.'}</p>
-    <a href={joinPath} className="primary-button">Join another session</a>
+    <a href={sitePath(joinPath)} className="primary-button">Join another session</a>
   </div>
 
   const started = Boolean(view.lobby.opened_at)
@@ -110,7 +111,7 @@ function StudentLobbyContent({ client, sessionId }) {
         {started ? 'Session started. Wait for your host.' : 'Waiting for your host to start.'}
       </p>
     </>}
-    <div className="auth-footer"><a href={joinPath}>Join another session</a></div>
+    <div className="auth-footer"><a href={sitePath(joinPath)}>Join another session</a></div>
   </div>
 }
 

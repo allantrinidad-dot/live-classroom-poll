@@ -10,12 +10,13 @@ import useLobby from './useLobby.js'
 import QuestionProgress from './QuestionProgress.jsx'
 import { resultsPath } from '../results/resultsData.js'
 import './sessions.css'
+import { sitePath } from '../routes.js'
 
 const clockFormat = new Intl.DateTimeFormat(undefined, { timeStyle: 'short' })
 
 function InvitePanel({ lobby }) {
   const [announcement, setAnnouncement] = useState(null)
-  const invite = new URL(joinPath, window.location.origin)
+  const invite = new URL(sitePath(joinPath), window.location.origin)
   invite.searchParams.set('code', lobby.join_code)
 
   async function copy(text, label) {
@@ -83,7 +84,7 @@ export default function HostLobby({ sessionId }) {
   return (
     <>
       <nav className="quiz-back" aria-label="Session navigation">
-        <a href={lobby ? quizPath(lobby.quiz_id) : dashboardPath}><ArrowLeft size={17} aria-hidden="true" />
+        <a href={sitePath(lobby ? quizPath(lobby.quiz_id) : dashboardPath)}><ArrowLeft size={17} aria-hidden="true" />
           {lobby ? 'Back to quiz' : 'All quizzes'}</a>
       </nav>
       {view.status === 'loading' && <Skeleton label="Loading session lobby…" count={2} />}
@@ -117,7 +118,7 @@ export default function HostLobby({ sessionId }) {
             {hasNext && <button type="button" className="host-action" disabled={starting} onClick={() => begin(true)}>
               <ArrowRight size={17} aria-hidden="true" /> {starting ? 'Advancing…' : 'Next question'}
             </button>}
-            <a className="host-action secondary" href={resultsPath(sessionId)}>
+            <a className="host-action secondary" href={sitePath(resultsPath(sessionId))}>
               <BarChart3 size={17} aria-hidden="true" /> {ended ? 'View saved results' : 'View live results'}
             </a>
             {!ended && <button type="button" className="host-action secondary danger-text" disabled={starting}

@@ -1,5 +1,5 @@
 import { ArrowRight, BarChart3, DoorOpen, MonitorUp, Radio, UsersRound } from 'lucide-react'
-import { joinPath, loginPath } from './routes.js'
+import { joinPath, loginPath, sitePath } from './routes.js'
 import Brand from './ui/Brand.jsx'
 import ThemeToggle from './ui/ThemeToggle.jsx'
 import './landing.css'
@@ -45,8 +45,8 @@ export default function Landing() {
           <h1 id="page-title">Make every<br className="desktop-break" /> answer <span>count.</span></h1>
           <p className="landing-intro">Ask a question, hear from the whole class, and see what everyone understands while the lesson is still underway.</p>
           <div className="landing-actions">
-            <a className="host-action" href={joinPath}><DoorOpen size={19} aria-hidden="true" /> Join a session <ArrowRight size={17} aria-hidden="true" /></a>
-            <a className="host-action secondary" href={loginPath}>Host sign in</a>
+            <a className="host-action" href={sitePath(joinPath)}><DoorOpen size={19} aria-hidden="true" /> Join a session <ArrowRight size={17} aria-hidden="true" /></a>
+            <a className="host-action secondary" href={sitePath(loginPath)}>Host sign in</a>
           </div>
         </div>
         <SampleResults />

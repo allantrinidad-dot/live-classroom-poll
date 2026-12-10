@@ -38,4 +38,4 @@ Unify the landing, host workspace, and student screens around the shared color, 
 
 ## Step 10 · Public deployment
 
-Choose free hosting, configure production Auth callbacks, and verify a live host-to-student session across two devices. Document setup, screenshots, limitations, and a demonstration guide.
+Publish the separate repository and deploy to free GitHub Pages with GitHub Actions. Verify direct links, production Auth callbacks, private Realtime, and browser sessions. Document the confirmed deployment and mail delivery status. Prepare screenshots, a three-minute demonstration, and the physical two-laptop checklist for the project owner.

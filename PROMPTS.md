@@ -36,6 +36,10 @@ Show the owning host live vote totals, answer shares, and response rates. Add qu
 
 Redesign the public, host, and student screens as a single product. Add a projector view that continues using the private results feed. Verify accessibility, layouts, and browser compatibility while exercising the real Supabase workflow. Capture screenshots and record measured performance, credential scan results, and any remaining checks.
 
-## Later milestone template
+## Step 10 · Public deployment and verification
+
+Push the complete repository to GitHub and deploy to free Pages with automated checks. Verify production links, Auth redirects, and the hosted host-to-student workflow. Scan source, Git history, and the public bundle for secrets. Capture live screenshots and prepare the demo and physical checklist, recording only evidence actually observed.
+
+## Milestone template
 
 Move the matching card to In Progress. Implement only the named milestone in PLAN.md. Review the changes, test the affected behavior and permissions, commit, and move the card to Done after verification.

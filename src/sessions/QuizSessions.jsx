@@ -4,6 +4,7 @@ import Skeleton from '../ui/Skeleton.jsx'
 import './sessions.css'
 import QuizDialog from '../quizzes/QuizDialog.jsx'
 import { hostLobbyPath, launchSession, listSessions, sessionError, sessionState } from './sessionData.js'
+import { sitePath } from '../routes.js'
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 
@@ -43,7 +44,7 @@ export default function QuizSessions({ quiz }) {
         <ul className="session-list">
           {state.sessions.map(session => (
             <li key={session.id}>
-              <a href={hostLobbyPath(session.id)}>
+              <a href={sitePath(hostLobbyPath(session.id))}>
                 <span><time dateTime={session.created_at}>{dateFormat.format(new Date(session.created_at))}</time>
                   <span className="session-state">{sessionState(session)}</span></span>
                 <ArrowUpRight size={18} aria-hidden="true" />
@@ -58,7 +59,7 @@ export default function QuizSessions({ quiz }) {
         onSubmit={async () => {
           try {
             const session = await launchSession(quiz.id)
-            window.location.assign(hostLobbyPath(session.id))
+            window.location.assign(sitePath(hostLobbyPath(session.id)))
           } catch (error) {
             throw { validation: sessionError(error, 'We couldn’t launch the session. Try again.') }
           }
