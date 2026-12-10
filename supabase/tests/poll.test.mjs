@@ -358,6 +358,35 @@ test('Classroom Poll database on independent PostgreSQL connections', { timeout:
       assert.equal((await hostSnapshot(resumedHost, lobby.id)).lobby.status, 'closed')
     })
 
+    await t.test('distinct students can vote concurrently and only see their own submitted status', async () => {
+      const active = await row(host, 'select * from public.start_poll_session($1)', [quiz])
+      await Promise.all([join(student, active.join_code, 'First ballot'), join(peer, active.join_code, 'Second ballot')])
+      await assert.rejects(submit(student, active.id, first.id, first.choice), { code: '55000' })
+      await host.query('select public.set_poll_question($1, $2)', [active.id, first.id])
+      await assert.rejects(submit(student, active.id, first.id, second.choice), { code: '22023' })
+      assert.deepEqual((await results(host, active.id)).rows.map(r => r.vote_count), ['0', '0', '0', '0'])
+
+      const ballots = await Promise.all([submit(student, active.id, first.id, first.choice),
+        submit(peer, active.id, first.id, first.alternative)])
+      assert.notEqual(ballots[0].vote, ballots[1].vote)
+      const restored = await open()
+      await identity(restored, studentId)
+      const { snapshot } = await questionView(restored, active.id)
+      assert.deepEqual(Object.keys(snapshot).sort(), ['expires_at', 'has_voted', 'question', 'status', 'version'])
+      assert(snapshot.has_voted)
+      assert.equal(snapshot.question.id, first.id)
+      assert(snapshot.question.choices.every(choice => Object.keys(choice).sort().join() === 'id,label'))
+      await assert.rejects(results(restored, active.id), { code: '42501' })
+      await assert.rejects(submit(restored, active.id, first.id, first.alternative), { code: '23505' })
+      assert.deepEqual((await results(host, active.id)).rows.map(r => r.vote_count), ['1', '1', '0', '0'])
+
+      await host.query('select public.set_poll_question($1, $2)', [active.id, second.id])
+      assert.equal((await questionView(restored, active.id)).snapshot.has_voted, false)
+      await assert.rejects(submit(restored, active.id, first.id, first.choice), { code: '55000' })
+      await host.query('select public.close_poll_session($1)', [active.id])
+      assert.equal((await questionView(restored, active.id)).snapshot.question, null)
+    })
+
     await t.test('a concurrent close wins over a waiting vote and results remain private and durable', async () => {
       const waitForClose = await seeBlock(admin, peer, host)
       await host.query('begin')

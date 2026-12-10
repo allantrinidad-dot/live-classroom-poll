@@ -5,6 +5,7 @@ import { getStudentClient } from '../lib/supabase.js'
 import Skeleton from '../ui/Skeleton.jsx'
 import { finished, joinCodePattern, joinPath, joinSession, studentLobbyPath } from './sessionData.js'
 import useLobby from './useLobby.js'
+import StudentBallot from './StudentBallot.jsx'
 
 export function StudentJoin() {
   const initialCode = new URLSearchParams(window.location.search).get('code')?.trim().toUpperCase()
@@ -89,17 +90,23 @@ function StudentLobbyContent({ client, sessionId }) {
 
   const started = Boolean(view.lobby.opened_at)
   return <div className="auth-card student-lobby">
-    <span className="student-status-icon"><Check size={25} aria-hidden="true" /></span>
-    <h1>You joined the session</h1>
-    <p className="intro student-name">Joined as <strong>{view.lobby.nickname}</strong>.</p>
-    <p className="notice student-wait" role="status"><Clock3 size={18} aria-hidden="true" />
-      {started ? 'Session started. Wait for your host.' : 'Waiting for your host to start.'}
-    </p>
-    {(view.error || view.liveError) && <>
-      <p className="intro" role="alert">The latest session status couldn’t be loaded.</p>
-      <button type="button" className="host-action secondary" onClick={view.reload}>Refresh status</button>
+    {view.poll?.question ? (
+      <StudentBallot key={view.poll.question.id} client={client} sessionId={sessionId} poll={view.poll} reload={view.reload} />
+    ) : <>
+      <span className="student-status-icon"><Check size={25} aria-hidden="true" /></span>
+      <h1>You joined the session</h1>
+      <p className="intro student-name">Joined as <strong>{view.lobby.nickname}</strong>.</p>
+      <p className="notice student-wait" role="status"><Clock3 size={18} aria-hidden="true" />
+        {started ? 'Session started. Wait for your host.' : 'Waiting for your host to start.'}
+      </p>
     </>}
-    <div className="auth-footer"><a href={joinPath}>Join another session</a></div>
+    {(view.error || view.liveError) && <p className="intro" role="alert">
+      The latest session status couldn’t be loaded. Use Refresh question to try again.
+    </p>}
+    <div className="auth-footer student-lobby-actions">
+      <button type="button" className="host-action secondary" onClick={view.reload}>Refresh question</button>
+      <a href={joinPath}>Join another session</a>
+    </div>
   </div>
 }
 

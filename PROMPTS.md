@@ -20,6 +20,10 @@ Add a protected quiz dashboard and editor for titles, descriptions, ordered mult
 
 Launch a protected host lobby from a valid quiz and add a nickname-only student join page. Use secure six-character codes, anonymous Auth, private roster and status notifications, and persistent membership across refreshes. Verify permissions, concurrent joins, clipboard actions, and closed session behavior across separate real browser sessions. Leave voting for Step 6 and mark the card Done after verification.
 
+## Step 6 · Student voting
+
+Show the active question to joined anonymous students and save one answer through the existing Supabase vote function. Restore submitted status after refresh and handle duplicate, closed, and failed submissions. Test simultaneous real student votes and verify answer keys and results remain private. Leave automatic question updates and results views for later milestones.
+
 ## Later milestone template
 
 Move the matching card to In Progress. Implement only the named milestone in PLAN.md. Review the changes, test the affected behavior and permissions, commit, and move the card to Done after verification.

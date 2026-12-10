@@ -43,6 +43,13 @@ export async function closeSession(id) {
   return unwrap(await supabase.rpc('close_poll_session', { target_session: id }))
 }
 
+export async function openFirstQuestion(sessionId, quizId) {
+  const question = unwrap(await supabase.from('questions').select('id').eq('quiz_id', quizId)
+    .order('position').limit(1).maybeSingle())
+  if (!question) throw new Error('No question is available.')
+  return unwrap(await supabase.rpc('set_poll_question', { target_session: sessionId, target_question: question.id }))
+}
+
 let pendingIdentity
 async function studentIdentity(client) {
   const { session } = unwrap(await client.auth.getSession())

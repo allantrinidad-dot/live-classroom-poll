@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react'
-import { ArrowLeft, Clipboard, Link2, Play, RefreshCw, UsersRound } from 'lucide-react'
+import { ArrowLeft, Clipboard, Link2, ListChecks, Play, RefreshCw, UsersRound } from 'lucide-react'
 import { dashboardPath } from '../auth/auth.js'
 import { supabase } from '../lib/supabase.js'
 import QuizDialog from '../quizzes/QuizDialog.jsx'
 import { quizPath } from '../quizzes/quizData.js'
 import Skeleton from '../ui/Skeleton.jsx'
-import { beginSession, closeSession, finished, joinPath, sessionError, sessionState } from './sessionData.js'
+import { beginSession, closeSession, finished, joinPath, openFirstQuestion, sessionError, sessionState } from './sessionData.js'
 import useLobby from './useLobby.js'
 
 const clockFormat = new Intl.DateTimeFormat(undefined, { timeStyle: 'short' })
@@ -56,16 +56,17 @@ export default function HostLobby({ sessionId }) {
   const lobby = view.lobby
   const ended = lobby && finished(lobby)
 
-  async function begin() {
+  async function begin(openQuestion = false) {
     if (pendingStart.current) return
     pendingStart.current = true
     setStarting(true)
     setMessage('')
     try {
-      await beginSession(sessionId)
+      if (openQuestion) await openFirstQuestion(sessionId, lobby.quiz_id)
+      else await beginSession(sessionId)
       await view.reload()
     } catch (error) {
-      setMessage(sessionError(error, 'We couldn’t start this session. Try again.'))
+      setMessage(sessionError(error, openQuestion ? 'We couldn’t open the first question. Try again.' : 'We couldn’t start this session. Try again.'))
     } finally {
       pendingStart.current = false
       setStarting(false)
@@ -89,14 +90,18 @@ export default function HostLobby({ sessionId }) {
       {lobby && <>
         <header className="host-hero lobby-hero">
           <div>
-            <span className="session-state" role="status">{sessionState(lobby)}</span>
+            <span className="session-state" role="status">{lobby.status === 'open' && !ended ? 'Voting open' : sessionState(lobby)}</span>
             <h1>Session lobby</h1>
             <p>{lobby.quiz_title}</p>
             {!ended && <p>Code expires at <time dateTime={lobby.expires_at}>{clockFormat.format(new Date(lobby.expires_at))}</time>.</p>}
           </div>
           {!ended && <div className="quiz-editor-actions">
-            {!lobby.opened_at && <button type="button" className="host-action" disabled={starting} onClick={begin}>
+            {!lobby.opened_at && <button type="button" className="host-action" disabled={starting} onClick={() => begin()}>
               <Play size={17} aria-hidden="true" /> {starting ? 'Starting…' : 'Start session'}
+            </button>}
+            {lobby.opened_at && lobby.status === 'lobby' && <button type="button" className="host-action"
+              disabled={starting} onClick={() => begin(true)}>
+              <ListChecks size={17} aria-hidden="true" /> {starting ? 'Opening…' : 'Open first question'}
             </button>}
             <button type="button" className="host-action secondary danger-text" disabled={starting}
               onClick={() => setClosing(true)}>Close session</button>

@@ -22,7 +22,7 @@ Launch a lobby from an owned quiz with complete questions. Generate six-characte
 
 ## Step 6 · Student voting
 
-Validate the identity, membership, active question, and matching option in a database transaction. Enforce the session, participant, and question uniqueness constraint and use a shared session row lock so votes can proceed together while question transitions and closure wait. Return confirmation for an accepted vote and a clear response to a duplicate or closed question. Preserve votes as source data for results. The guarantee is one vote per participant identity. A fresh browser identity cannot be reliably tied to the same person without registration.
+Open the first question from the started host lobby. Load the student-safe active question snapshot on demand and submit one selected choice through the existing Supabase RPC. The transaction checks membership and the open question, and the unique constraint protects against concurrent duplicate votes. Reconcile a failed response with the saved submitted status. Restore the receipt after refresh. The limit is one vote per participant identity. A fresh browser profile creates a separate identity.
 
 ## Step 7 · Live question updates
 

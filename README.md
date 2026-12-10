@@ -53,7 +53,7 @@ In the Classroom Poll project's **Authentication → URL Configuration**, add th
 
 Open [host sign-up](http://localhost:5191/host/sign-up) with a new address that belongs to the Supabase project team. Open the confirmation link in the same browser and visit the host dashboard. To test recovery, sign out, request a reset link from host sign-in, and use the same browser to set a new password. Sign in with the new password. Supabase’s built-in sender only delivers to eligible team addresses and allows two emails per hour for the project. [Supabase email testing](https://supabase.com/docs/guides/auth/testing-auth-flows)
 
-The Supabase PKCE client, auth forms, session handling, theme, and loading skeleton are adapted from Project 1. Host sessions have their own storage key. Future student sign-in uses separate storage. Recovery exchanges clear callback codes from the address bar and keep the dashboard locked until recovery ends. The landing chart uses sample results. Student voting screens, Realtime subscribers, and public deployment are later milestones.
+The Supabase PKCE client, auth forms, session handling, theme, and loading skeleton are adapted from Project 1. Host sessions have their own storage key. Student sign-in uses separate storage. Recovery exchanges clear callback codes from the address bar and keep the dashboard locked until recovery ends. The landing chart uses sample results. Automatic question updates, host results, and public deployment are later milestones.
 
 ### Step 3 verification
 
@@ -73,19 +73,29 @@ Two separate confirmed Supabase hosts exercised quiz creation, updates, copying,
 
 ## Launch and join a classroom session
 
-Apply the [session lobby migration](supabase/migrations/20261210000500_session_lobby.sql) after quiz authoring. Open a quiz with at least one complete question and select **Launch session**. The lobby shows a six-character code, a copyable invitation link, and the participant list. **Start session** changes the waiting status. **Close session** ends joining and preserves the participant list and quiz history. Reopen a lobby from the quiz’s **Sessions** section.
+Apply the [session lobby migration](supabase/migrations/20261210000500_session_lobby.sql) after quiz authoring. Open a quiz with at least one complete question and select **Launch session**. The lobby shows a six-character code, a copyable invitation link, and the participant list. **Start session** changes the waiting status. **Open first question** makes the first ballot available. **Close session** ends joining and voting while preserving the participant list and quiz history. Reopen a lobby from the quiz’s **Sessions** section.
 
 Students open `/join` or the invitation link and enter the code and a nickname. Supabase uses an anonymous browser identity and keeps it separate from the host login. Refreshing the student lobby restores the nickname and membership. A fresh browser profile creates a separate student identity. The code is usable for up to eight hours and only while the session remains open for joining.
 
 Roster and lobby status updates use private Realtime topics. The host receives roster changes, and joined students receive session status changes. Notifications contain no nicknames, quiz content, or answer keys. When the connection is unavailable, use the refresh control in the lobby. An invitation generated on localhost works with the running local app. Testing on another device needs a shared app address.
 
+## Student voting
 
+After the host starts the lobby and opens the first question, students select **Refresh question**, choose one answer, and select **Submit vote**. The ballot supports keyboard selection. **Vote recorded** appears after Supabase saves the vote. Refreshing restores that receipt for the active question through the existing anonymous session.
+
+Supabase checks student membership, the open question, and the submitted choice. A unique constraint enforces one vote per participant and question. If the response is lost, the app checks whether Supabase saved the vote before offering a retry. Students can see the active question and their submitted status. Correct answers and host results remain private.
+
+### Step 6 verification
+
+A confirmed host and two independent anonymous browser sessions verified concurrent votes, the rapid-submission guard, and saved receipts after refresh. Browser checks covered a failed write that could be retried and a successful write whose response was lost. Hosted requests rejected duplicate, closed, inactive, and unauthorized votes. Chrome layouts passed at 375, 768, and 1440 pixels. Axe found zero violations in the sampled light and dark ballots and the receipt.
+
+## Database verification
 
 `npm run test:db` uses `POLL_TEST_DATABASE_URL` from your shell. Point it at a disposable local PostgreSQL server with an administrator account. The runner creates a new randomly named test database, uses separate client connections, and removes that database on completion. Auth and Realtime interfaces use local SQL test substitutes. Hosted Auth and WebSocket delivery require a separate hosted test.
 
 Local PostgreSQL verification passed for all seven RLS-protected tables, separate host and student identities, duplicate votes from simultaneous connections, a vote that waited for session closure, and a fresh connection reading saved totals. Lint and the production build also passed.
 
-Hosted verification confirmed Auth HTTP 200, email confirmation enabled, and denied unsigned access to all seven tables. A disposable anonymous Auth session was denied host profiles and private results. A rollback-only SQL smoke test exercised owner access, student joins and voting, duplicate rejection, result isolation, and session closure. Realtime rejected a public subscription and an unsigned subscription to a private results topic. Successful event delivery to application subscribers remains part of the live update milestones.
+Hosted verification confirmed Auth HTTP 200, email confirmation enabled, and denied unsigned access to all seven tables. A disposable anonymous Auth session was denied host profiles and private results. A rollback-only SQL smoke test exercised owner access, student joins and voting, duplicate rejection, result isolation, and session closure. Realtime rejected a public subscription and an unsigned subscription to a private results topic. Hosted lobby events deliver roster and session-status changes. Automatic question and result updates are later milestones.
 
 The SQL API covers profile registration, owner-only draft changes, session creation and question transitions, nickname joins, voting, and owner-only aggregate results. Join codes expire after eight hours or when the host closes the session. Successful votes remain in session history when an anonymous Auth identity is removed.
 
