@@ -144,15 +144,17 @@ A hosted production-preview run used a confirmed owner, a separate confirmed hos
 
 Open **View live results** in the host lobby and choose **Present results**. This enlarges answer labels and bars and hides the workspace navigation. The same private live subscription continues updating results. Press Escape or choose **Exit presentation** to return to the host view. Keep the host lobby open in a separate tab if you want to advance questions while projecting the chart.
 
-## Interface screenshots
+## Deployed screenshots
 
-These captures show the production preview with disposable quiz and student data.
+These captures are from GitHub Pages with demo quiz and student data.
 
 | View | Captures |
 | --- | --- |
-| Desktop | [Landing page](docs/screenshots/desktop-landing.png) · [Host sign-in in dark mode](docs/screenshots/desktop-host-sign-in.png) · [Live projector view](docs/screenshots/desktop-projector.png) |
-| Tablet | [Quiz editor](docs/screenshots/tablet-quiz-editor.png) · [Session history in dark mode](docs/screenshots/tablet-session-history.png) |
-| Mobile | [Student ballot](docs/screenshots/mobile-student-ballot.png) |
+| Desktop | [Landing page](docs/screenshots/live/desktop-landing.png) · [Host sign-in in dark mode](docs/screenshots/live/desktop-host-sign-in.png) · [Live projector view](docs/screenshots/live/desktop-projector.png) |
+| Tablet | [Quiz editor](docs/screenshots/live/tablet-quiz-editor.png) · [Session history in dark mode](docs/screenshots/live/tablet-session-history.png) |
+| Mobile | [Student ballot](docs/screenshots/live/mobile-student-ballot.png) |
+
+The [local production-preview captures](docs/screenshots) document the Step 9 design.
 
 ### Step 9 verification
 
@@ -160,7 +162,15 @@ The landing page loads independently of Supabase and the host and student worksp
 
 Browser verification uses a local production preview connected to hosted Supabase. Real confirmed hosts and independent anonymous students cover live questions and results, concurrent voting, reconnection, private access, and history after reload and sign-in. Chrome, Firefox, and Playwright WebKit cover the hosted workflow. Native Safari covers landing navigation and student form validation. Checks include keyboard controls, saved color modes, reduced motion, and responsive layouts.
 
-The hosted Auth settings were checked again. Local browser tests simulate email callback responses. The most recent live email delivery check was in Step 3. See the production verification and physical checklist below for separate results.
+The hosted Auth settings were checked again. Local browser tests simulate email callback responses. The Step 3 live email check used localhost. The production inbox check is reported below.
+
+## Production verification
+
+GitHub Actions built and deployed the public site successfully. Direct routes and refreshes worked for public and protected screens. Production tests in Chrome covered quiz authoring. Chrome, Firefox, and Playwright WebKit covered invitation links in independent browsers, private live questions and chart updates, concurrent and duplicate votes, reconnect catch-up, presenter mode, and results after reloading and signing back in. Layout checks covered desktop, tablet, and mobile widths. Sampled Axe scans found zero violations. Local and CI PostgreSQL regressions passed all 12 tests, alongside lint and the production build.
+
+The project owner confirmed receipt of both the production confirmation and password recovery emails and verified that both public links worked. Wider email delivery still requires an authorized SMTP sender and verified domain. The source, Git history, and deployed assets were scanned for private credentials. The public bundle contains the expected Supabase URL and browser publishable key.
+
+The physical two-laptop and projector runs are pending owner confirmation. The [physical checklist](docs/TWO-LAPTOP-TEST.md) records those steps separately from browser tests.
 
 ## Database verification
 
