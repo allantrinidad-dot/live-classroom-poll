@@ -1,0 +1,70 @@
+.landing-actions { display: flex; flex-wrap: wrap; gap: .65rem; }
+.landing-actions .host-action { margin-top: 1.05rem; }
+.lobby-hero { display: flex; justify-content: space-between; align-items: flex-start; gap: 1.1rem; }
+.lobby-hero h1 { margin-top: .55rem; }
+.lobby-grid { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 1rem; margin-top: 1rem; align-items: start; }
+.lobby-grid.single { grid-template-columns: minmax(0, 1fr); }
+.lobby-panel {
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 1.6rem);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+  box-shadow: var(--shadow-small);
+}
+.lobby-panel h2 { margin: 0 0 .9rem; font-size: 1.2rem; letter-spacing: -.02em; }
+.lobby-panel .quiz-heading h2 { margin: 0; overflow-wrap: anywhere; }
+.lobby-panel .field input { font: inherit; background: var(--paper); }
+.lobby-panel .field .session-code { font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 800; letter-spacing: .11em; }
+.lobby-panel .field + button { margin-top: .6rem; }
+.invite-link-field { margin-top: 1.05rem; }
+.lobby-notice { margin: .85rem 0 0; overflow-wrap: anywhere; }
+.session-state, .participant-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 99rem;
+  background: var(--accent-soft);
+  color: var(--link);
+  font-size: .77rem;
+  font-weight: 800;
+  padding: .26rem .6rem;
+}
+.participant-count { margin-left: .2rem; min-width: 1.65rem; min-height: 1.65rem; }
+.participant-list, .session-list { display: grid; gap: .5rem; list-style: none; margin: 0; padding: 0; }
+.participant-list li, .session-list a {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  padding: .6rem .8rem;
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  color: var(--ink);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+.participant-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 2rem;
+  min-height: 2rem;
+  border-radius: .6rem;
+  background: var(--success-surface);
+  color: var(--success-ink);
+  font-weight: 800;
+}
+.session-list a { min-height: 3rem; justify-content: space-between; text-decoration: none; }
+.session-list a:hover { border-color: var(--accent-line); }
+.session-list a > span { display: flex; flex-wrap: wrap; gap: .45rem .7rem; align-items: center; }
+.session-list svg { flex: none; color: var(--link); }
+.session-help { margin: 0 0 .85rem; color: var(--muted); font-size: .88rem; }
+.student-join-button { display: inline-flex; gap: .55rem; justify-content: center; align-items: center; }
+.student-status-icon { display: inline-grid; place-items: center; width: 3rem; height: 3rem; margin-bottom: .9rem; border-radius: .9rem; background: var(--success-surface); color: var(--success-ink); }
+.student-name { overflow-wrap: anywhere; }
+.student-wait { display: flex; gap: .55rem; align-items: center; }
+.student-wait svg { flex: none; }
+
+@media (max-width: 48rem) {
+  .lobby-hero { flex-direction: column; }
+  .lobby-grid { grid-template-columns: minmax(0, 1fr); }
+}

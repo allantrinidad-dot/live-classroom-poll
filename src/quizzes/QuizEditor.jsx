@@ -5,6 +5,7 @@ import Skeleton from '../ui/Skeleton.jsx'
 import QuestionFields, { choiceLetter, readQuestion } from './QuestionFields.jsx'
 import QuizDialog, { QuizDetailsFields, readQuizDetails } from './QuizDialog.jsx'
 import { QuizStatus } from './QuizList.jsx'
+import QuizSessions from '../sessions/QuizSessions.jsx'
 import { deleteQuestion, deleteQuiz, duplicateQuiz, loadQuiz, quizError, quizPath, reorderQuestions, saveQuestion, saveQuiz } from './quizData.js'
 
 function QuestionPreview({ question, onClose }) {
@@ -152,6 +153,7 @@ export default function QuizEditor({ quizId }) {
               frozen={quiz.frozen_at} savingOrder={savingOrder} onMove={move} onAction={open} />
           ))}</ol> : <div className="quiz-empty"><h3>No questions yet</h3><p>Add a multiple-choice question to this quiz.</p></div>}
         </section>
+        <QuizSessions quiz={quiz} />
       </>}
       {dialog?.kind === 'details' && <QuizDialog title="Edit quiz" action="Save changes" onClose={close}
         failure="We couldn’t save the quiz. Try again." onSubmit={async form => {

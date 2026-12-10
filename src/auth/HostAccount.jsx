@@ -5,10 +5,11 @@ import Skeleton from '../ui/Skeleton.jsx'
 import ThemeToggle from '../ui/ThemeToggle.jsx'
 import QuizEditor from '../quizzes/QuizEditor.jsx'
 import QuizList from '../quizzes/QuizList.jsx'
+import HostLobby from '../sessions/HostLobby.jsx'
 import '../quizzes/quizzes.css'
 import { dashboardPath, logoutPath, signOut } from './auth.js'
 
-export function HostDashboard({ user, quizId }) {
+export function HostDashboard({ user, quizId, sessionId }) {
   const [profile, setProfile] = useState({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
 
@@ -58,7 +59,7 @@ export function HostDashboard({ user, quizId }) {
         </div>
       </header>
       <main id="main" className="page" tabIndex={-1}>
-        {(!quizId || profile.status !== 'ready') && <section className="host-hero" aria-labelledby="dashboard-title">
+        {((!quizId && !sessionId) || profile.status !== 'ready') && <section className="host-hero" aria-labelledby="dashboard-title">
           <h1 id="dashboard-title">Host dashboard</h1>
           {profile.status === 'loading' && <Skeleton compact label="Loading host profile…" />}
           {profile.status === 'ready' && <p>Welcome, {profile.name}.</p>}
@@ -72,7 +73,7 @@ export function HostDashboard({ user, quizId }) {
             }}>Try again</button>
           </>}
         </section>}
-        {profile.status === 'ready' && (quizId ? <QuizEditor quizId={quizId} /> : <QuizList />)}
+        {profile.status === 'ready' && (sessionId ? <HostLobby sessionId={sessionId} /> : quizId ? <QuizEditor quizId={quizId} /> : <QuizList />)}
       </main>
     </>
   )

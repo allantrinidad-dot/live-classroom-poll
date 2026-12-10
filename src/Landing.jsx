@@ -1,5 +1,6 @@
 import { BarChart3, GraduationCap, MonitorUp, UsersRound } from 'lucide-react'
 import { loginPath } from './auth/auth.js'
+import { joinPath } from './sessions/sessionData.js'
 import ThemeToggle from './ui/ThemeToggle.jsx'
 
 const sampleResults = [
@@ -46,7 +47,10 @@ export default function Landing() {
           <div className="hero-copy">
             <h1 id="page-title">Live Classroom<br className="desktop-break" /> Poll and Quiz</h1>
             <p>Run a classroom quiz, give everyone a chance to answer, and see what the class understands while the lesson is still underway.</p>
-            <a className="host-action" href={loginPath}>Host sign in</a>
+            <div className="landing-actions">
+              <a className="host-action" href={joinPath}>Join a session</a>
+              <a className="host-action secondary" href={loginPath}>Host sign in</a>
+            </div>
           </div>
           <SampleResults />
         </section>

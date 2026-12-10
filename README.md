@@ -71,7 +71,15 @@ Supabase authorizes draft writes using verified host ownership. Question creatio
 
 Two separate confirmed Supabase hosts exercised quiz creation, updates, copying, deletion, and saved question order. A hosted anonymous student was denied private quiz and answer access. Browser tests verified recovery from a simulated save failure and responsive layouts at desktop, tablet, and mobile widths. Axe reported zero violations on the sampled dashboard, editor, question form, and preview. Isolated PostgreSQL tests verified that locked quizzes retain their original sessions and that copies are independent drafts.
 
-## Database verification
+## Launch and join a classroom session
+
+Apply the [session lobby migration](supabase/migrations/20261210000500_session_lobby.sql) after quiz authoring. Open a quiz with at least one complete question and select **Launch session**. The lobby shows a six-character code, a copyable invitation link, and the participant list. **Start session** changes the waiting status. **Close session** ends joining and preserves the participant list and quiz history. Reopen a lobby from the quiz’s **Sessions** section.
+
+Students open `/join` or the invitation link and enter the code and a nickname. Supabase uses an anonymous browser identity and keeps it separate from the host login. Refreshing the student lobby restores the nickname and membership. A fresh browser profile creates a separate student identity. The code is usable for up to eight hours and only while the session remains open for joining.
+
+Roster and lobby status updates use private Realtime topics. The host receives roster changes, and joined students receive session status changes. Notifications contain no nicknames, quiz content, or answer keys. When the connection is unavailable, use the refresh control in the lobby. An invitation generated on localhost works with the running local app. Testing on another device needs a shared app address.
+
+
 
 `npm run test:db` uses `POLL_TEST_DATABASE_URL` from your shell. Point it at a disposable local PostgreSQL server with an administrator account. The runner creates a new randomly named test database, uses separate client connections, and removes that database on completion. Auth and Realtime interfaces use local SQL test substitutes. Hosted Auth and WebSocket delivery require a separate hosted test.
 

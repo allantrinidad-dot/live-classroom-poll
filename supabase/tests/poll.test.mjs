@@ -287,6 +287,77 @@ test('Classroom Poll database on independent PostgreSQL connections', { timeout:
         [['results_changed', {}, true]])
     })
 
+    await t.test('session lobbies enforce code and identity boundaries through concurrent joins and reconnection', async () => {
+      const parallelHost = await open()
+      await identity(parallelHost, hostId)
+      const [lobby, secondLobby] = await Promise.all([
+        row(host, 'select * from public.start_poll_session($1)', [quiz]),
+        row(parallelHost, 'select * from public.start_poll_session($1)', [quiz]),
+      ])
+      assert.match(lobby.join_code, /^[2-9A-HJ-NP-Z]{6}$/)
+      assert.notEqual(lobby.join_code, secondLobby.join_code)
+      await assert.rejects(row(other, 'select * from public.start_poll_session($1)', [quiz]), { code: '42501' })
+      const hostSnapshot = (db, id) => row(db, 'select public.get_host_lobby($1) as lobby', [id])
+      const studentSnapshot = (db, id) => row(db, 'select public.get_student_lobby($1) as lobby', [id])
+      assert.equal((await hostSnapshot(other, lobby.id)).lobby, null)
+      assert.equal((await studentSnapshot(student, lobby.id)).lobby, null)
+      await assert.rejects(student.query('select public.begin_poll_session($1)', [lobby.id]), { code: '42501' })
+      await assert.rejects(other.query('select public.close_poll_session($1)', [lobby.id]), { code: '42501' })
+
+      const secondTab = await open()
+      await identity(secondTab, studentId)
+      const waitForJoin = await seeBlock(admin, secondTab, student)
+      await student.query('begin')
+      let competingJoin
+      let joined
+      try {
+        joined = (await join(student, lobby.join_code, 'Same browser')).joined
+        competingJoin = join(secondTab, lobby.join_code, 'Changed nickname')
+        await waitForJoin()
+        await student.query('commit')
+        assert.deepEqual((await competingJoin).joined, joined)
+      } finally {
+        await student.query('rollback')
+        await competingJoin
+      }
+      const [peerJoin] = await Promise.all([
+        join(peer, lobby.join_code, 'Another student'),
+        join(secondTab, lobby.join_code, 'Same browser again'),
+      ])
+      assert.notEqual(peerJoin.joined.participant_id, joined.participant_id)
+
+      await host.query('select public.begin_poll_session($1)', [lobby.id])
+      const { lobby: roster } = await hostSnapshot(host, lobby.id)
+      assert(roster.opened_at)
+      assert.deepEqual(roster.participants.map(p => p.nickname), ['Same browser', 'Another student'])
+      assert(roster.participants.every(p => !('auth_user_id' in p)))
+      assert.deepEqual(Object.keys((await studentSnapshot(secondTab, lobby.id)).lobby).sort(),
+        ['expires_at', 'nickname', 'opened_at', 'participant_id', 'status'])
+      assert.equal((await studentSnapshot(secondTab, lobby.id)).lobby.participant_id, joined.participant_id)
+      await assert.rejects(submit(student, lobby.id, first.id, first.choice), { code: '55000' })
+
+      const setTopic = (db, kind) => db.query("select set_config('realtime.topic', $1, false)",
+        ['poll:' + lobby.id + ':' + kind])
+      const events = db => db.query('select event, payload from realtime.messages where topic = realtime.topic()')
+      await setTopic(host, 'roster')
+      await setTopic(student, 'roster')
+      assert.deepEqual((await events(host)).rows, [
+        { event: 'roster_changed', payload: {} }, { event: 'roster_changed', payload: {} },
+      ])
+      assert.equal((await events(student)).rowCount, 0)
+      await setTopic(student, 'lobby')
+      assert.deepEqual((await events(student)).rows, [{ event: 'lobby_changed', payload: {} }])
+
+      await host.query('select public.close_poll_session($1)', [lobby.id])
+      assert.equal((await join(peer, lobby.join_code, 'Closed')).joined, null)
+      await assert.rejects(host.query('select public.begin_poll_session($1)', [lobby.id]), { code: '55000' })
+      assert.equal((await studentSnapshot(secondTab, lobby.id)).lobby.status, 'closed')
+      const resumedHost = await open()
+      await identity(resumedHost, hostId)
+      assert.equal((await hostSnapshot(resumedHost, lobby.id)).lobby.participants.length, 2)
+      assert.equal((await hostSnapshot(resumedHost, lobby.id)).lobby.status, 'closed')
+    })
+
     await t.test('a concurrent close wins over a waiting vote and results remain private and durable', async () => {
       const waitForClose = await seeBlock(admin, peer, host)
       await host.query('begin')

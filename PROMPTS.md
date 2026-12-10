@@ -16,6 +16,10 @@ Adapt Project 1’s auth forms and PKCE flow for the separate Classroom Poll pro
 
 Add a protected quiz dashboard and editor for titles, descriptions, ordered multiple-choice questions, correct answers, and a student-style preview. Save whole questions atomically. Support duplicate drafts and confirmed deletion. Keep quizzes with session history locked. Verify hosted isolation using two real hosts and an anonymous student, then run database, accessibility, lint, and build checks before marking the task Done.
 
+## Step 5 · Session management and student join codes
+
+Launch a protected host lobby from a valid quiz and add a nickname-only student join page. Use secure six-character codes, anonymous Auth, private roster and status notifications, and persistent membership across refreshes. Verify permissions, concurrent joins, clipboard actions, and closed session behavior across separate real browser sessions. Leave voting for Step 6 and mark the card Done after verification.
+
 ## Later milestone template
 
 Move the matching card to In Progress. Implement only the named milestone in PLAN.md. Review the changes, test the affected behavior and permissions, commit, and move the card to Done after verification.

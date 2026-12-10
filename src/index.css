@@ -135,7 +135,6 @@ button { font: inherit; cursor: pointer; }
   white-space: nowrap;
 }
 .host-action:hover { background: var(--accent-hover); }
-.hero-copy .host-action { margin-top: 1.35rem; }
 .host-action.secondary { border-color: var(--border); background: var(--surface); color: var(--ink); }
 .host-action.secondary:hover { border-color: var(--accent-line); background: var(--accent-soft); }
 .host-brand { color: var(--ink); text-decoration: none; }

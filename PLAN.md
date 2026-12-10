@@ -18,7 +18,7 @@ Hosts create and manage quizzes from their protected dashboard. Draft metadata a
 
 ## Step 5 · Session and join codes
 
-Generate six-character codes server-side with collision retries against an active-code uniqueness constraint. Normalize input, expire codes when sessions close, and throttle attempts. Join through a database function that checks the active session and binds a short-lived student identity to one participant row. Use a nickname only. Enable abuse protection for anonymous sign-ins. Closing a session prevents new joins and votes.
+Launch a lobby from an owned quiz with complete questions. Generate six-character codes server-side with collision retries and database uniqueness for unclosed sessions. Bind the anonymous Auth identity to one participant per session, with a separate browser storage key from hosts. Use private Realtime events for roster updates and start or close notifications. Closing or expiring a session blocks new joins. Starting the lobby records attendance status and leaves the active question empty for the voting milestone.
 
 ## Step 6 · Student voting
 

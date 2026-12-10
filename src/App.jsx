@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import Landing from './Landing.jsx'
 import AuthForm from './auth/AuthForm.jsx'
 import AuthLayout from './auth/AuthLayout.jsx'
@@ -7,6 +8,11 @@ import useAuthSession from './auth/useAuthSession.js'
 import { confirmPath, dashboardPath, forgotPath, loginPath, logoutPath, recoveryFor, recoveryPath, signupPath } from './auth/auth.js'
 import Skeleton from './ui/Skeleton.jsx'
 import { quizIdFromPath } from './quizzes/quizData.js'
+import { joinPath, lobbyIdFromPath } from './sessions/sessionData.js'
+import './sessions/sessions.css'
+
+const StudentJoin = lazy(() => import('./sessions/StudentPages.jsx').then(module => ({ default: module.StudentJoin })))
+const StudentLobby = lazy(() => import('./sessions/StudentPages.jsx').then(module => ({ default: module.StudentLobby })))
 
 const protectedPaths = new Set(['/host', dashboardPath, logoutPath])
 const publicForms = new Map([[loginPath, 'login'], [signupPath, 'signup'], [forgotPath, 'forgot']])
@@ -22,10 +28,9 @@ function signInNotice(status) {
   return ''
 }
 
-function HostRoutes({ path }) {
+function HostRoutes({ path, quizId, sessionId }) {
   const auth = useAuthSession()
   const mode = publicForms.get(path)
-  const quizId = quizIdFromPath(path)
   const dashboard = path === '/host' || path === dashboardPath
   let content
 
@@ -43,8 +48,8 @@ function HostRoutes({ path }) {
       <button className="primary-button" type="button" onClick={auth.retry}>Try again</button></div>
   } else if (auth.status === 'verified' && recoveryFor(auth.user.id)) {
     content = <Redirect to={recoveryPath} />
-  } else if (auth.status === 'verified' && (dashboard || quizId)) {
-    return <HostDashboard key={auth.user.id} user={auth.user} quizId={quizId} />
+  } else if (auth.status === 'verified' && (dashboard || quizId || sessionId)) {
+    return <HostDashboard key={auth.user.id} user={auth.user} quizId={quizId} sessionId={sessionId} />
   } else if (auth.status === 'verified' && path === logoutPath) {
     content = <HostSignOut />
   } else if (auth.status === 'verified') {
@@ -62,8 +67,17 @@ function HostRoutes({ path }) {
 export default function App() {
   const path = window.location.pathname.replace(/\/+$/, '') || '/'
   if (path === '/') return <Landing />
-  if (protectedPaths.has(path) || quizIdFromPath(path) || publicForms.has(path) || path === confirmPath || path === recoveryPath) {
-    return <HostRoutes path={path} />
+  const studentId = lobbyIdFromPath(path, 'student')
+  if (path === joinPath || studentId) {
+    return <Suspense fallback={<AuthLayout><Skeleton label="Loading student page…" /></AuthLayout>}>
+      {studentId ? <StudentLobby sessionId={studentId} /> : <StudentJoin />}
+    </Suspense>
+  }
+
+  const quizId = quizIdFromPath(path)
+  const sessionId = lobbyIdFromPath(path, 'host')
+  if (protectedPaths.has(path) || quizId || sessionId || publicForms.has(path) || path === confirmPath || path === recoveryPath) {
+    return <HostRoutes path={path} quizId={quizId} sessionId={sessionId} />
   }
   return <AuthLayout><div className="auth-card"><h1>Page unavailable</h1>
     <p className="intro">Check the address or return to Classroom Poll.</p><a href="/">Back to Classroom Poll</a>
