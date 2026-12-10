@@ -26,6 +26,8 @@ function HostContent({ quizId, sessionId, resultsId, history }) {
 export function HostDashboard({ user, quizId, sessionId, resultsId, history }) {
   const [profile, setProfile] = useState({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
+  const userId = user.id
+  const suggestedName = user.user_metadata?.display_name
 
   useEffect(() => {
     const controller = new AbortController()
@@ -33,18 +35,17 @@ export function HostDashboard({ user, quizId, sessionId, resultsId, history }) {
     async function loadProfile() {
       try {
         let { data, error } = await supabase.from('host_profiles').select('display_name')
-          .eq('id', user.id).abortSignal(controller.signal).maybeSingle()
+          .eq('id', userId).abortSignal(controller.signal).maybeSingle()
         if (error) throw error
         if (controller.signal.aborted) return
 
         if (!data) {
-          const name = user.user_metadata?.display_name
-          const displayName = typeof name === 'string' ? Array.from(name.trim()).slice(0, 80).join('') : ''
+          const displayName = typeof suggestedName === 'string' ? Array.from(suggestedName.trim()).slice(0, 80).join('') : ''
           const saved = await supabase.rpc('save_host_profile', { host_name: displayName || 'Host' })
             .abortSignal(controller.signal)
           if (saved.error) throw saved.error
           const profileResult = await supabase.from('host_profiles').select('display_name')
-            .eq('id', user.id).abortSignal(controller.signal).single()
+            .eq('id', userId).abortSignal(controller.signal).single()
           data = profileResult.data
           error = profileResult.error
           if (error) throw error
@@ -57,7 +58,7 @@ export function HostDashboard({ user, quizId, sessionId, resultsId, history }) {
 
     void loadProfile()
     return () => controller.abort()
-  }, [user, attempt])
+  }, [userId, suggestedName, attempt])
 
   return (
     <>

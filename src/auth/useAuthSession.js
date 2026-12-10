@@ -24,7 +24,9 @@ export default function useAuthSession() {
         return
       }
 
-      setState({ status: 'loading' })
+      // A refresh for the same account should not unmount an open editor or projector.
+      setState(previous => previous.status === 'verified' && previous.user.id === session.user.id
+        ? previous : { status: 'loading' })
       // Verify after the callback returns so getUser does not reenter the auth lock.
       window.setTimeout(async () => {
         if (!active || revision !== current) return
